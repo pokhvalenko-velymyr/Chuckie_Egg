@@ -28,19 +28,28 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
+            TimerHry = new System.Windows.Forms.Timer(components);
             SuspendLayout();
+            // 
+            // TimerHry
+            // 
+            TimerHry.Tick += TimerHry_Tick;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = SystemColors.ControlText;
-            ClientSize = new Size(1006, 593);
+            BackColor = Color.White;
+            ClientSize = new Size(1100, 657);
+            DoubleBuffered = true;
             Name = "Form1";
             Text = "ChuckieEgg";
             ResumeLayout(false);
         }
 
         #endregion
+
+        private System.Windows.Forms.Timer TimerHry;
     }
 }
