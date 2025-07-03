@@ -3,25 +3,103 @@ namespace ChuckieEgg
     public partial class Form1 : Form
     {
         Mapa mapa;
+        int cas = 1000;
+        string jmenoHrace;
         //Graphics g;
         public Form1()
         {
             InitializeComponent();
             //g = CreateGraphics();
-            mapa = new Mapa();
-            TimerHry.Enabled = true;
+            mapa = new Mapa(ClientSize.Width, ClientSize.Height);
+            TimerHry.Enabled = false;
             TimerHry.Interval = 100;
+            this.LabelBodyHra.Text = mapa.body.ToString();
+            this.LabelLevelHra.Text = mapa.uroven.ToString();
             mapa.nactiMapu();
+            groupBoxMenu.Visible = true;
+            groupBoxHra.Visible = false;
+            groupBoxVyhra.Visible = false;
+            this.labelZivoty.Text = mapa.pocetZivotu.ToString();
+            nahrajVysledky();
 
             this.Paint += new PaintEventHandler(this.Form1_Paint);
             this.DoubleBuffered = true;
         }
+        private void nahrajVysledky()
+        {
+            StreamReader rv = new StreamReader("../../../vysledky.txt", true);
+            richTextBoxScores.Text = rv.ReadToEnd();
+            rv.Close();
+        }
+        private void zmenaStavuHry(StavyHry novyStav)
+        {
+            mapa.stavHry = novyStav;
+            switch (novyStav)
+            {
+                case StavyHry.bezi:
+                    this.labelZivoty.Text = $"{mapa.pocetZivotu:D4}"; ;
+                    this.TimerHry.Enabled = true;
+                    this.groupBoxHra.Visible = true;
+                    this.groupBoxMenu.Visible = false;
+                    break;
+                case StavyHry.prohra:
+                    break;
+                case StavyHry.vyhra:
+                    this.groupBoxHra.Visible = false;
+                    this.groupBoxVyhra.Visible = true;
+                    break;
+                case StavyHry.menu:
+                    this.groupBoxVyhra.Visible = false;
+                    this.groupBoxMenu.Visible = true;
+                    mapa.vynulujMapu(); // might not be an optimal place
+                    break;
+                case StavyHry.ceka:
+                    this.timerCekani.Enabled = true;
+                    break;
+                default:
+                    break;
+            }
+
+        }
 
         private void TimerHry_Tick(object sender, EventArgs e)
         {
-            mapa.pohniVsemiPrvky(stisknutaSipka);
-            //mapa.nakresliSe(g);
-            this.Invalidate();
+            switch (mapa.stavHry)
+            {
+                case StavyHry.bezi:
+                    mapa.pohniVsemiPrvky(stisknutaSipka);
+                    this.Invalidate();
+                    this.LabelBodyHra.Text = $"{mapa.body:D6}";
+                    this.LabelLevelHra.Text = $"{mapa.uroven:D2}";
+                    this.LabelTimeHra.Text = $"{this.cas:D4}";
+                    this.LabelBonusHra.Text = $"{this.cas:D4}";
+                    this.labelVejce.Text = $"{mapa.pocetVejec:D4}";
+                    break;
+                case StavyHry.prohra:
+                case StavyHry.menu:
+                    this.TimerHry.Enabled = false;
+                    break;
+                case StavyHry.vyhra:
+                    this.TimerHry.Enabled = false;
+                    zmenaStavuHry(StavyHry.vyhra);
+                    break;
+                case StavyHry.ceka:
+                    this.TimerHry.Enabled = false;
+                    zmenaStavuHry(StavyHry.ceka);
+                    break;
+                case StavyHry.dalsiUroven:
+                    this.cas = 1000;
+                    mapa.body += int.Parse(LabelBonusHra.Text);
+                    mapa.stavHry = StavyHry.bezi;
+                    break;
+                default:
+                    break;
+            }
+            this.cas -= TimerHry.Interval / 100;
+            if (this.cas == 0)
+            {
+                mapa.odectiZivotARestartuj();
+            }
         }
 
         StisknutaSipka stisknutaSipka = StisknutaSipka.zadna;
@@ -58,6 +136,7 @@ namespace ChuckieEgg
         private void Form1_KeyUp(object sender, KeyEventArgs e)
         {
             stisknutaSipka = StisknutaSipka.zadna;
+            //MessageBox.Show("Up");
         }
 
         private void Form1_Paint(object sender, PaintEventArgs e)
@@ -66,6 +145,33 @@ namespace ChuckieEgg
             g.FillRectangle(new SolidBrush(this.BackColor), e.ClipRectangle);
             //e.Graphics.FillRectangle(new SolidBrush(this.BackColor), e.ClipRectangle);
             mapa.nakresliSe(g);
+        }
+
+        private void buttonZacitHru_Click(object sender, EventArgs e)
+        {
+            zmenaStavuHry(StavyHry.bezi);
+            LabelJmenoHra.Text = textBoxJmeno.Text;
+        }
+
+        private void timerCekani_Tick(object sender, EventArgs e)
+        {
+            mapa.posunPohyblivePrvkySpatky();
+            zmenaStavuHry(StavyHry.bezi);
+            this.timerCekani.Enabled = false;
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            zmenaStavuHry(StavyHry.menu);
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            StreamWriter wr = new StreamWriter("../../../vysledky.txt", true);
+            wr.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {mapa.body}");
+            wr.Close();
+            nahrajVysledky();
+            zmenaStavuHry(StavyHry.menu);
         }
     }
 }

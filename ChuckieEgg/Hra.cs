@@ -8,6 +8,7 @@ using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace ChuckieEgg
 {
+    enum StavyHry { menu, bezi, vyhra, prohra, ceka, dalsiUroven};
     abstract class Prvek
     {
         public abstract Bitmap MujStatickyObrazek();
@@ -17,8 +18,8 @@ namespace ChuckieEgg
     abstract class PohyblivyPrvek : Prvek
     {
         //public Bitmap[] MojePohybliveObrazky = new Bitmap[4];
-        public int x;
-        public int y;
+        public int x, sx;
+        public int y, sy;
         public int posunX, posunY;
         protected double krok;
         protected Mapa mapa;
@@ -28,7 +29,9 @@ namespace ChuckieEgg
         public PohyblivyPrvek(Mapa mapa, int x, int y)
         {
             this.x = x;
+            this.sx = x;
             this.y = y;
+            this.sy = y;
             this.mapa = mapa;
         }
         public abstract string jakSeJmenuji();
@@ -335,7 +338,7 @@ namespace ChuckieEgg
 
             if (!mapa.jeVolno(y, x))
             {
-                if(mapa.jeZebric(y, x) && hasMoved)
+                if(mapa.jeZebric(y, x) && hasMoved) //posunX == 0 chybi
                 {
                     if (this.kamMuzuJit(x, y).Count >= 3)
                     {
@@ -344,7 +347,7 @@ namespace ChuckieEgg
                 }
                 mapa.udelejInterakci(y, x, this);   //staticke prvky
             }
-            mapa.kontrolaInterakci(y, x, this);     //pohyblive prvky
+            //mapa.kontrolaInterakci(y, x, this);     //pohyblive prvky
         }
     }
 
@@ -405,11 +408,17 @@ namespace ChuckieEgg
     class Mapa
     {
         int vyska, sirka;
+        int vyskaOkna, sirkaOkna;
         public int vyskaPrvku = 16, sirkaPrvku = 32;
         double zvetseni = 1.5;
-        int volneMistoNahore = 32 * 3;
+        int volneMistoNahore;
+        int volneMistoZleva;
         char[,] pole;
+        StreamReader sr = new StreamReader("../../../mapa.txt");
+
         public StisknutaSipka stisknutaSipka;
+        public StavyHry stavHry = StavyHry.menu;
+        public int pocetZivotu = 10;
 
         public List<PohyblivyPrvek> pohyblivePrvky = new List<PohyblivyPrvek>();
 
@@ -417,7 +426,46 @@ namespace ChuckieEgg
         Seminka seminka = new Seminka();
         Zebrik zebrik = new Zebrik();
         Vejce vejce = new Vejce();
+        public int pocetVejec = 0;
+        public int uroven = 1;
+        public int maxUroven = 3; // need to handle it somehow
+        public int body = 0;
+        public Mapa(int sirkaOkna, int vyskaOkna)
+        {
+            this.sirkaOkna = sirkaOkna;
+            this.vyskaOkna = vyskaOkna;
+        }
 
+        public void vynulujMapu()
+        {
+            this.sr = new StreamReader("../../../mapa.txt");
+            this.pocetZivotu = 10;
+            pohyblivePrvky = new List<PohyblivyPrvek>(); // není potřeba asi
+            this.pocetVejec = 0;
+            this.uroven = 1;
+            this.body = 0;
+            nactiMapu();
+        }
+        public void odectiZivotARestartuj()
+        {
+            if (this.pocetZivotu > 0)
+            {
+                --this.pocetZivotu;
+                stavHry = StavyHry.ceka;
+            }
+            else
+            {
+                this.stavHry = StavyHry.prohra;
+            }
+        }
+        public void posunPohyblivePrvkySpatky()
+        {
+            foreach (PohyblivyPrvek po in pohyblivePrvky)
+            {
+                po.x = po.sx;
+                po.y = po.sy;
+            }
+        }
         public bool jeVolno(int y, int x)
         {
             return pole[y, x] == '.';
@@ -464,11 +512,12 @@ namespace ChuckieEgg
                 switch (prvek)
                 {
                     case 'V':
-                        // cool
+                        --this.pocetVejec;
+                        this.body += 150;
                         pole[y, x] = '.';
                         break;
                     case 'S':
-                        // cool
+                        this.body += 100;
                         pole[y, x] = '.';
                         break;
                 }
@@ -491,65 +540,33 @@ namespace ChuckieEgg
                 if (po1.x == po2.x && po1.y == po2.y && po1.jakSeJmenuji() != po2.jakSeJmenuji())
                 {
                     //kuře ho snědla
-                    pole[y, x] = 'S'; //zatim tak
+                    odectiZivotARestartuj();
                     break;
                 }
             }
         }
-        //public void posunMe(PohyblivyPrvek po, int x, int y)
-        //{
-        //    char prvek = pole[po.y, po.x];
-        //    po.naZebriku = false;
-        //    char naCoSeZmeni = '.';
-        //    if (jeVolno(po.y + y, po.x + x))
-        //    {
-        //        naCoSeZmeni = 'F';
-        //    }
-        //    else if (jeZebric(po.y + y, po.x + x)) {
-        //        naCoSeZmeni = '&';
-        //        po.naZebriku = true;
-        //    }
-        //    else if (jeVejce(po.y + y, po.x + x))
-        //    {
-        //        //++pocetVejec; aktualizujBody();
-        //        naCoSeZmeni = 'F';
-        //    } else if (jeSeminka(po.y + y, po.x + x))
-        //    {
-        //        naCoSeZmeni = 'F';
-        //    } else if (jeKure(po.y + y, po.x + x))
-        //    {
-        //        // trochu jiná logika tady
-        //        pole[po.y + y, po.x + x] = 'S';
-        //    }
-
-        //    // co se musí stat s předchozím poličkem
-        //    if (prvek == 'F')
-        //    {
-        //        pole[po.y, po.x] = '.';
-        //    }
-        //    else if (prvek == '&')
-        //    {
-        //        pole[po.y, po.x] = 'Z';
-        //    }
-
-        //    pole[po.y + y, po.x + x] = naCoSeZmeni;
-
-        //    //MessageBox.Show("Problem");
-        //    // padání
-        //    if (jeVolno(po.y + 1, po.x + x)) // not po.y + y + 1
-        //    {
-        //        po.padam = true;
-        //    } else
-        //    {
-        //        po.padam = false;
-        //    }
-        //}
+        private void prejdiNaNovyUroven()
+        {
+            ++this.uroven;
+            if (uroven <= maxUroven)
+            {
+                this.pohyblivePrvky = new List<PohyblivyPrvek>();
+                nactiMapu();
+                this.stavHry = StavyHry.dalsiUroven;
+            }
+            else
+            {
+                stavHry = StavyHry.vyhra;
+                sr.Close();
+            }
+        }
         public void nactiMapu()
         {
-            StreamReader sr = new StreamReader("../../../mapa.txt");
             List<int[]> kurata = new List<int[]>();
             this.sirka = int.Parse(sr.ReadLine());
             this.vyska = int.Parse(sr.ReadLine());
+            this.volneMistoNahore = (int)((vyskaOkna - sirka*vyskaPrvku*zvetseni) / 2);
+            this.volneMistoZleva = (int)((sirkaOkna - sirka*sirkaPrvku*zvetseni) / 2);
             this.pole = new char[vyska, sirka];
 
             for (int i = 0; i < vyska; i++)
@@ -576,7 +593,10 @@ namespace ChuckieEgg
                         case 'P':
                         case 'S':
                         case 'Z':
+                            pole[i, j] = symbolPrvku;
+                            break;
                         case 'V':
+                            ++this.pocetVejec;
                             pole[i, j] = symbolPrvku;
                             break;
                         default:
@@ -594,17 +614,17 @@ namespace ChuckieEgg
         private void nakresliObrazek(Graphics g, Bitmap obrazek, int x, int y)
         {
             int odstupZhora = (int)(y * this.vyskaPrvku * zvetseni + volneMistoNahore);
-            int odstupZleva = (int)(x * this.sirkaPrvku * zvetseni);
+            int odstupZleva = (int)(x * this.sirkaPrvku * zvetseni) + volneMistoZleva;
             Rectangle rect = new Rectangle(odstupZleva, odstupZhora,
-                (int)(obrazek.Width * zvetseni), (int)(obrazek.Height * zvetseni));
+                (int)(obrazek.Width * zvetseni), (int)(obrazek.Height * zvetseni)) ;
             g.DrawImage(obrazek, rect, 0, 0,
                 obrazek.Width, obrazek.Height, System.Drawing.GraphicsUnit.Pixel);
         }
         private void nakresliObrazek(Graphics g, Bitmap obrazek, int x, int y, PohyblivyPrvek po)
         {
-            int odstupZhora = (int)((y * this.vyskaPrvku + po.posunY) * zvetseni) + volneMistoNahore
-                - (int)(0.5 * obrazek.Height * zvetseni);
-            int odstupZleva = (int)((x * this.sirkaPrvku + po.posunX) * zvetseni);
+            int odstupZhora = (int)((y * this.vyskaPrvku + po.posunY) * zvetseni)
+                - (int)(0.5 * obrazek.Height * zvetseni) + volneMistoNahore;
+            int odstupZleva = (int)((x * this.sirkaPrvku + po.posunX) * zvetseni) + volneMistoZleva;
 
             Rectangle rect = new Rectangle(odstupZleva, odstupZhora,
                 (int)(obrazek.Width * zvetseni), (int)(obrazek.Height * zvetseni));
@@ -613,6 +633,12 @@ namespace ChuckieEgg
         }
         public void nakresliSe(Graphics g)
         {
+
+            //Bitmap pozadi = new Bitmap("../../../obrazky/pozadi.jpg");
+            //Rectangle rect = new Rectangle(0, this.volneMistoNahore, (int)(sirka * sirkaPrvku * zvetseni),
+            //    (int)(vyska * vyskaPrvku * zvetseni));
+            //g.DrawImage(pozadi, rect, 0, 0, pozadi.Width, pozadi.Height, System.Drawing.GraphicsUnit.Pixel);
+
             for (int i = 0; i < vyska; i++)
                 for (int j = 0; j < sirka; j++)
                 {
@@ -650,6 +676,10 @@ namespace ChuckieEgg
             foreach (PohyblivyPrvek po in pohyblivePrvky)
             {
                 po.presunSe();
+            }
+            if (this.pocetVejec == 0)
+            {
+                prejdiNaNovyUroven();
             }
         }
 
