@@ -175,6 +175,7 @@ namespace ChuckieEgg
                 (mapa.muzuTamJit(x, y + 1) || posunY < 0)) ||
                 (mapa.jeVolno(y, x) && posunY < 0)) && this.skoci <= 0)
             {
+                mapa.kontrolaPadani(this.x, this.y);
                 this.indexDynamickehoObrazku = 25;
                 int novyPosunY = posunY + (int)(mapa.sirkaPrvku * krok);   // šiřka prvku, so it moves with the same speed
                 if (novyPosunY > mapa.vyskaPrvku / 2)
@@ -529,7 +530,7 @@ namespace ChuckieEgg
                 this.stavHry = StavyHry.prohra;
             }
         }
-        public void posunPohyblivePrvkySpatky()
+        public void posunPohyblivePrvkyZpet()
         {
             foreach (PohyblivyPrvek po in pohyblivePrvky)
             {
@@ -564,6 +565,15 @@ namespace ChuckieEgg
         public bool muzuTamJit(int x, int y)
         {
             return (x >= 0 && x < sirka && y >= 0 && y < vyska) && !jePodlaha(y, x);
+        }
+        public bool kontrolaPadani(int x, int y)
+        {
+            if (y == vyska - 2 && jeVolno(y, x) && jeVolno(vyska - 1, x))
+            {
+                odectiZivotARestartuj();
+                return true;
+            }
+            return false;
         }
         public bool kureMuzeTamJitHorizontalne(int x, int y)
         {

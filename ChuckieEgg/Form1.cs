@@ -155,7 +155,7 @@ namespace ChuckieEgg
 
         private void timerCekani_Tick(object sender, EventArgs e)
         {
-            mapa.posunPohyblivePrvkySpatky();
+            mapa.posunPohyblivePrvkyZpet();
             zmenaStavuHry(StavyHry.bezi);
             this.timerCekani.Enabled = false;
         }
