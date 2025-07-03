@@ -45,6 +45,8 @@
             DoubleBuffered = true;
             Name = "Form1";
             Text = "ChuckieEgg";
+            Paint += Form1_Paint;
+            KeyUp += Form1_KeyUp;
             ResumeLayout(false);
         }
 
