@@ -26,6 +26,9 @@ namespace ChuckieEgg
         public bool naZebriku;  // maybe later
         public bool padam;
         protected string jmeno;
+        protected int indexDynamickehoObrazku;
+        protected Bitmap[] obrazkyVPravo;
+        protected Bitmap[] obrazkyVLevo;
         public PohyblivyPrvek(Mapa mapa, int x, int y)
         {
             this.x = x;
@@ -35,9 +38,6 @@ namespace ChuckieEgg
             this.mapa = mapa;
         }
         public abstract string jakSeJmenuji();
-
-        //private enum Smery { kuHraci, odHrace, vpravo, vlevo };
-        //private Smery smer = Smery.kuHraci;
 
         public abstract void presunSe();
     }
@@ -49,6 +49,8 @@ namespace ChuckieEgg
         public Bitmap[] MojePohybliveObrazky = new Bitmap[4];
         private int skoci = 0;
         private int silaSkoku = 4;
+        Bitmap obecnyObrazek;
+        Bitmap padajiciObrazek;
 
         public Farmar(Mapa mapa, int x, int y):base(mapa,x,y) {
             this.sirkaPostavy = 32;
@@ -59,13 +61,38 @@ namespace ChuckieEgg
             this.naZebriku = false;
             this.padam = false;
             this.jmeno = "Farmar";
-    }
-        private enum Smery {dohrace, doleva, odhrace, doprava};
-        private Smery smer = Smery.dohrace;
+            this.obrazkyVPravo = new Bitmap[]
+            {
+                new Bitmap("../../../obrazky/farmarPravo.png"),
+                new Bitmap("../../../obrazky/farmarPravo1.png"),
+                new Bitmap("../../../obrazky/farmarPravo2.png")
+            };
+            this.obrazkyVLevo = new Bitmap[]
+            {
+                new Bitmap("../../../obrazky/farmarLevo.png"),
+                new Bitmap("../../../obrazky/farmarLevo1.png"),
+                new Bitmap("../../../obrazky/farmarLevo2.png")
+            };
+            this.obecnyObrazek = new Bitmap("../../../obrazky/farmar.png");
+            this.padajiciObrazek = new Bitmap("../../../obrazky/farmarPada.png");
+            this.indexDynamickehoObrazku = 0;
+        }
         public override Bitmap MujStatickyObrazek()
         {
-            //Bitmap bmp = new Bitmap("obrazky/farmar.png");
-            return new Bitmap("../../../obrazky/farmar.png");
+            if (this.indexDynamickehoObrazku == 0)
+            {
+                return this.obecnyObrazek;
+            }
+            if (this.indexDynamickehoObrazku == 25)
+            {
+                return this.padajiciObrazek;
+            }
+            if (this.indexDynamickehoObrazku < 0)
+            {
+                return this.obrazkyVLevo[-1 * (this.indexDynamickehoObrazku + 1)];
+            }
+
+            return this.obrazkyVPravo[ this.indexDynamickehoObrazku - 1 ];
         }
         public override string jakSeJmenuji()
         {
@@ -76,43 +103,43 @@ namespace ChuckieEgg
             switch (mapa.stisknutaSipka)
             {
                 case StisknutaSipka.zadna:
+                    this.indexDynamickehoObrazku = 0;
                     break;
                 case StisknutaSipka.doprava:
                     if (mapa.muzuTamJit(x + 1, y) || posunX < 0)
                     {
+                        this.indexDynamickehoObrazku = (this.indexDynamickehoObrazku + 1) % 3 + 1;
                         int novyPosunX1 = posunX + (int)(mapa.sirkaPrvku * krok);
-
                         if (novyPosunX1 > mapa.sirkaPrvku / 2)
                         {
                             posunX = novyPosunX1 - mapa.sirkaPrvku;
-                            //mapa.posunMe(this, 1, 0);
                             ++x;
                         } else
                             posunX = novyPosunX1;
                     }
                     break;
                 case StisknutaSipka.doleva:
+                    this.indexDynamickehoObrazku = -1 * ((-1 * this.indexDynamickehoObrazku + 1) % 3) - 1;
                     if (mapa.muzuTamJit(x - 1, y) || posunX > 0)
                     {
                         int novyPosunX2 = posunX - (int)(mapa.sirkaPrvku * krok);
                         if (-1 * novyPosunX2 > mapa.sirkaPrvku / 2)
                         {
                             posunX = mapa.sirkaPrvku + novyPosunX2; //!!! + posunX, because posunX is negative
-                            //mapa.posunMe(this, -1, 0);
                             --x;
                         }
                         else
                             posunX = novyPosunX2;
                     }
                     break;
-                case StisknutaSipka.nahoru: //nedari se vylezt nahoru(
+                case StisknutaSipka.nahoru:
+                    this.indexDynamickehoObrazku = 0;
                     if ((mapa.jeZebric(y, x) || mapa.jeZebric(y - 1, x)) && mapa.muzuTamJit(x, y - 1)) // toto by neměl uplně řešit
                     {
                         int novyPosunY = posunY - (int)(mapa.sirkaPrvku * krok);// šiřka prvku, so it moves with the same speed
                         if (-1 * novyPosunY > mapa.vyskaPrvku / 2)
                         {
                             posunY = mapa.vyskaPrvku + novyPosunY;
-                            //mapa.posunMe(this, 0, -1);
                             --y;
                         } else
                         {
@@ -121,6 +148,7 @@ namespace ChuckieEgg
                     }
                     break;
                 case StisknutaSipka.dolu:
+                    this.indexDynamickehoObrazku = 0;
                     if ((mapa.jeZebric(y, x) || mapa.jeZebric(y + 1, x)) && mapa.muzuTamJit(x, y + 1))
                     {
                         int novyPosunY = posunY + (int)(mapa.sirkaPrvku * krok);   // šiřka prvku, so it moves with the same speed
@@ -147,6 +175,7 @@ namespace ChuckieEgg
                 (mapa.muzuTamJit(x, y + 1) || posunY < 0)) ||
                 (mapa.jeVolno(y, x) && posunY < 0)) && this.skoci <= 0)
             {
+                this.indexDynamickehoObrazku = 25;
                 int novyPosunY = posunY + (int)(mapa.sirkaPrvku * krok);   // šiřka prvku, so it moves with the same speed
                 if (novyPosunY > mapa.vyskaPrvku / 2)
                 {
@@ -202,12 +231,29 @@ namespace ChuckieEgg
             this.posunY = 0;
             this.krok = 1.0 / 8;    //krok musí být ve tvaru 1/2^n, kde n je přirozené číslo
             this.padam = false;
+            this.obrazkyVPravo = new Bitmap[]
+            {
+                new Bitmap("../../../obrazky/kurePravo.png"),
+                new Bitmap("../../../obrazky/kurePravo1.png"),
+                new Bitmap("../../../obrazky/kurePravo2.png")
+            };
+            this.obrazkyVLevo = new Bitmap[]
+            {
+                new Bitmap("../../../obrazky/kureLevo.png"),
+                new Bitmap("../../../obrazky/kureLevo1.png"),
+                new Bitmap("../../../obrazky/kureLevo2.png")
+            };
+            this.indexDynamickehoObrazku = -1;
         }
 
         public override Bitmap MujStatickyObrazek()
         {
             //Bitmap bmp = new Bitmap("obrazky/kure.png");
-            return new Bitmap("../../../obrazky/kure.png");
+            if (this.indexDynamickehoObrazku < 0)
+            {
+                return this.obrazkyVLevo[-1 * (this.indexDynamickehoObrazku + 1)];
+            }
+            return this.obrazkyVPravo[this.indexDynamickehoObrazku];
         }
         public override string jakSeJmenuji()
         {
@@ -256,8 +302,15 @@ namespace ChuckieEgg
                 case '>':
                     if (mapa.kureMuzeTamJitHorizontalne(x + 1, y) || posunX < 0)
                     {
+                        this.indexDynamickehoObrazku = (this.indexDynamickehoObrazku + 1) % 3;
                         int novyPosunX1 = posunX + (int)(mapa.sirkaPrvku * krok);
-
+                        if (posunY > 0)
+                        {
+                            posunY -= (int)(mapa.sirkaPrvku * krok);
+                        } else if (posunY < 0)
+                        {
+                            posunY += (int)(mapa.sirkaPrvku * krok);
+                        }
                         if (novyPosunX1 > mapa.sirkaPrvku / 2)
                         {
                             posunX = novyPosunX1 - mapa.sirkaPrvku;
@@ -274,7 +327,16 @@ namespace ChuckieEgg
                 case '<':
                     if (mapa.kureMuzeTamJitHorizontalne(x - 1, y) || posunX > 0)
                     {
+                        this.indexDynamickehoObrazku = -1 * ((-1 * this.indexDynamickehoObrazku + 1) % 3 + 1);
                         int novyPosunX2 = posunX - (int)(mapa.sirkaPrvku * krok);
+                        if (posunY > 0)
+                        {
+                            posunY -= (int)(mapa.sirkaPrvku * krok);
+                        }
+                        else if (posunY < 0)
+                        {
+                            posunY += (int)(mapa.sirkaPrvku * krok);
+                        }
                         if (-1 * novyPosunX2 > mapa.sirkaPrvku / 2)
                         {
                             posunX = mapa.sirkaPrvku + novyPosunX2; //!!! + posunX, because posunX is negative
@@ -292,15 +354,19 @@ namespace ChuckieEgg
                     if ((mapa.jeZebric(y, x) || mapa.jeZebric(y - 1, x)) && mapa.kureMuzeTamJitVertikalne(x, y - 1)) // toto by neměl uplně řešit
                     {
                         int novyPosunY = posunY - (int)(mapa.sirkaPrvku * krok);// šiřka prvku, so it moves with the same speed
+                        if (posunX > 0)
+                        {
+                            posunX -= (int)(mapa.sirkaPrvku * krok);
+                        }
+                        else if (posunX < 0)
+                        {
+                            posunX += (int)(mapa.sirkaPrvku * krok);
+                        }
                         if (-1 * novyPosunY > mapa.vyskaPrvku / 2)
                         {
-                            //if (mapa.muzuTamPrestoupit(x, y - 1))
-                            //{
                             posunY = mapa.vyskaPrvku + novyPosunY;
-                            //mapa.posunMe(this, 0, -1);
                             --y;
                             hasMoved = true;
-                            //}
                         }
                         else
                         {
@@ -315,15 +381,19 @@ namespace ChuckieEgg
                     if ((mapa.jeZebric(y, x) || mapa.jeZebric(y + 1, x)) && mapa.kureMuzeTamJitVertikalne(x, y + 1))
                     {
                         int novyPosunY = posunY + (int)(mapa.sirkaPrvku * krok);   // šiřka prvku, so it moves with the same speed
+                        if (posunX > 0)
+                        {
+                            posunX -= (int)(mapa.sirkaPrvku * krok);
+                        }
+                        else if (posunX < 0)
+                        {
+                            posunX += (int)(mapa.sirkaPrvku * krok);
+                        }
                         if (novyPosunY > mapa.vyskaPrvku / 2)
                         {
-                            //if (mapa.muzuTamPrestoupit(x, y + 1))
-                            //{
                             posunY = novyPosunY - mapa.vyskaPrvku;
-                            //mapa.posunMe(this, 0, 1);
                             ++y;
                             hasMoved = true;
-                            //}
                         }
                         else
                         {
@@ -347,7 +417,6 @@ namespace ChuckieEgg
                 }
                 mapa.udelejInterakci(y, x, this);   //staticke prvky
             }
-            //mapa.kontrolaInterakci(y, x, this);     //pohyblive prvky
         }
     }
 
@@ -414,7 +483,7 @@ namespace ChuckieEgg
         int volneMistoNahore;
         int volneMistoZleva;
         char[,] pole;
-        StreamReader sr = new StreamReader("../../../mapa.txt");
+        StreamReader sr;
 
         public StisknutaSipka stisknutaSipka;
         public StavyHry stavHry = StavyHry.menu;
@@ -434,6 +503,8 @@ namespace ChuckieEgg
         {
             this.sirkaOkna = sirkaOkna;
             this.vyskaOkna = vyskaOkna;
+            this.sr = new StreamReader("../../../mapa.txt");
+            this.maxUroven = int.Parse(sr.ReadLine());
         }
 
         public void vynulujMapu()

@@ -37,7 +37,7 @@ namespace ChuckieEgg
             switch (novyStav)
             {
                 case StavyHry.bezi:
-                    this.labelZivoty.Text = $"{mapa.pocetZivotu:D4}"; ;
+                    this.labelZivoty.Text = $"{mapa.pocetZivotu:D2}"; ;
                     this.TimerHry.Enabled = true;
                     this.groupBoxHra.Visible = true;
                     this.groupBoxMenu.Visible = false;
@@ -72,7 +72,7 @@ namespace ChuckieEgg
                     this.LabelBodyHra.Text = $"{mapa.body:D6}";
                     this.LabelLevelHra.Text = $"{mapa.uroven:D2}";
                     this.LabelTimeHra.Text = $"{this.cas:D4}";
-                    this.LabelBonusHra.Text = $"{this.cas:D4}";
+                    this.LabelBonusHra.Text = $"{((int)(this.cas * 2 / 10) * 10):D4}";
                     this.labelVejce.Text = $"{mapa.pocetVejec:D4}";
                     break;
                 case StavyHry.prohra:

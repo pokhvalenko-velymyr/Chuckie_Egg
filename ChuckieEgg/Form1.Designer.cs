@@ -40,6 +40,7 @@
             label4Hra = new Label();
             LabelTimeHra = new Label();
             groupBoxHra = new GroupBox();
+            label4 = new Label();
             labelVejce = new Label();
             labelZivoty = new Label();
             label1 = new Label();
@@ -55,7 +56,6 @@
             buttonVratNaMenu = new Button();
             buttonZapisBodyAVrat = new Button();
             label3 = new Label();
-            label4 = new Label();
             groupBoxHra.SuspendLayout();
             groupBoxMenu.SuspendLayout();
             groupBoxVyhra.SuspendLayout();
@@ -103,7 +103,7 @@
             label2Hra.AutoSize = true;
             label2Hra.Font = new Font("Tempus Sans ITC", 16.2F, FontStyle.Bold);
             label2Hra.ForeColor = Color.Black;
-            label2Hra.Location = new Point(351, 57);
+            label2Hra.Location = new Point(246, 58);
             label2Hra.Name = "label2Hra";
             label2Hra.Size = new Size(138, 37);
             label2Hra.TabIndex = 3;
@@ -114,7 +114,7 @@
             LabelLevelHra.AutoSize = true;
             LabelLevelHra.Font = new Font("Tempus Sans ITC", 16.2F, FontStyle.Bold);
             LabelLevelHra.ForeColor = Color.Black;
-            LabelLevelHra.Location = new Point(494, 57);
+            LabelLevelHra.Location = new Point(389, 58);
             LabelLevelHra.Name = "LabelLevelHra";
             LabelLevelHra.Size = new Size(49, 37);
             LabelLevelHra.TabIndex = 4;
@@ -179,11 +179,21 @@
             groupBoxHra.Controls.Add(label3Hra);
             groupBoxHra.Controls.Add(label2Hra);
             groupBoxHra.Controls.Add(LabelLevelHra);
-            groupBoxHra.Location = new Point(12, 2);
+            groupBoxHra.Location = new Point(12, 5);
             groupBoxHra.Name = "groupBoxHra";
             groupBoxHra.Size = new Size(1076, 107);
             groupBoxHra.TabIndex = 9;
             groupBoxHra.TabStop = false;
+            // 
+            // label4
+            // 
+            label4.AutoSize = true;
+            label4.Font = new Font("Tempus Sans ITC", 16.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            label4.Location = new Point(739, 20);
+            label4.Name = "label4";
+            label4.Size = new Size(173, 37);
+            label4.TabIndex = 12;
+            label4.Text = "Zbyva vejec:";
             // 
             // labelVejce
             // 
@@ -223,9 +233,9 @@
             groupBoxMenu.Controls.Add(richTextBoxScores);
             groupBoxMenu.Controls.Add(LabelMenu);
             groupBoxMenu.Controls.Add(buttonZacitHru);
-            groupBoxMenu.Location = new Point(12, 12);
+            groupBoxMenu.Location = new Point(12, 25);
             groupBoxMenu.Name = "groupBoxMenu";
-            groupBoxMenu.Size = new Size(1070, 633);
+            groupBoxMenu.Size = new Size(1070, 620);
             groupBoxMenu.TabIndex = 10;
             groupBoxMenu.TabStop = false;
             // 
@@ -299,9 +309,9 @@
             groupBoxVyhra.Controls.Add(buttonVratNaMenu);
             groupBoxVyhra.Controls.Add(buttonZapisBodyAVrat);
             groupBoxVyhra.Controls.Add(label3);
-            groupBoxVyhra.Location = new Point(12, 22);
+            groupBoxVyhra.Location = new Point(12, 31);
             groupBoxVyhra.Name = "groupBoxVyhra";
-            groupBoxVyhra.Size = new Size(1093, 690);
+            groupBoxVyhra.Size = new Size(1093, 681);
             groupBoxVyhra.TabIndex = 11;
             groupBoxVyhra.TabStop = false;
             // 
@@ -330,27 +340,17 @@
             label3.AutoSize = true;
             label3.Font = new Font("Tempus Sans ITC", 28.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
             label3.ForeColor = Color.Gold;
-            label3.Location = new Point(306, 43);
+            label3.Location = new Point(209, 43);
             label3.Name = "label3";
-            label3.Size = new Size(481, 61);
+            label3.Size = new Size(675, 61);
             label3.TabIndex = 10;
-            label3.Text = "Chcete si zapsat body?";
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.Font = new Font("Tempus Sans ITC", 16.2F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label4.Location = new Point(739, 20);
-            label4.Name = "label4";
-            label4.Size = new Size(173, 37);
-            label4.TabIndex = 12;
-            label4.Text = "Zbyva vejec:";
+            label3.Text = "Chcete si zaznamenat své body?";
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(192, 255, 255);
+            BackColor = Color.AliceBlue;
             BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(1100, 657);
             Controls.Add(groupBoxVyhra);
