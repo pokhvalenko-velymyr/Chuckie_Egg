@@ -36,15 +36,27 @@ Mapa obsahuje dvourozměrné pole *„pole“*, které obsahuje umístění nest
 
 Nejdůležitější metody jsou:
 ```vynulujMapu```: vrátí mapu do původního stavu
+
 ```odectiZivotARestartuj```: odečte jeden život a po pauze 500 milisekund vrátí všechny pohybující se objekty do původní polohy.
+
 ```muzuTamJit```: zjistí, zda není v místě, kam se farmář chystá,  podlaha, nebo zda nejde za hranice mapy.
+
 ```kontrolaPadani```: kontroluje, zda farmář spadl mimo mapu.
+
 ```kureMuzeTamJitHorizontalne```: kontroluje, zda se kuře může pohybovat vodorovně na zadané souřadnice.
+
 ```kureMuzeTamJitVertikalne```: kontroluje, zda se kuře může pohybovat vertikálně na zadané souřadnice.
+
 ```udelejInterakci```: zařídí interakci kuře nebo farmáře s vejcem a zrním.
+
 ```kontrolaInterakci```: zkontroluje, zda se kuře setkalo s farmářem.
+
 ```prejdiNaNovyUroven```: změní se úroveň na další a herní data.
+
 ```nactiMapu```: ze souboru uroven.txt uloží počet úrovní, výšku a šířku pole a umístění objektů na něm.
+
 ```nakresliSe```: vykreslí odpovídající obrazy objektů v požadovaných souřadnicích. Nejprve všechny nepohyblivé prvky a poté všechny pohyblivé prvky nad nimi.
+
 ```nakresliObrazek```: má dvě varianty, pro nepohyblivé a pohyblivé objekty. Kreslí jejich obraz se zadaným zvětšením a odsazením.
+
 ```pohniVsemiPrvky```: požádá každý pohybující se objekt, aby udělal krok, a na konci zkontroluje, zda byla sesbírána všechna vajíčka. Pokud ano, přejde k dalšímu.
