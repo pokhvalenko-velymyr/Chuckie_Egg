@@ -491,7 +491,6 @@ namespace ChuckieEgg
         Vejce vejce = new Vejce();
         public int pocetVejec = 0;
 
-        public int pocetVejec0 = 0;
         public int uroven = 1;
         public int maxUroven = 3; // need to handle it somehow
         public int body = 0;
@@ -683,7 +682,6 @@ namespace ChuckieEgg
                 Kure kure = new Kure(this, souradnice[0], souradnice[1]);
                 pohyblivePrvky.Add(kure);
             }
-            this.pocetVejec0 = this.pocetVejec;
         }
         private void nakresliObrazek(Graphics g, Bitmap obrazek, int x, int y)
         {
@@ -751,8 +749,7 @@ namespace ChuckieEgg
             {
                 po.presunSe();
             }
-            //if (this.pocetVejec == 0)
-            if (this.pocetVejec0 - this.pocetVejec > 0)
+            if (this.pocetVejec == 0)
             {
                 prejdiNaNovyUroven();
             }
