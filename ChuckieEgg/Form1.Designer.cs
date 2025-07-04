@@ -51,11 +51,11 @@
             richTextBoxScores = new RichTextBox();
             LabelMenu = new Label();
             buttonZacitHru = new Button();
-            timerCekani = new System.Windows.Forms.Timer(components);
             groupBoxVyhra = new GroupBox();
             buttonVratNaMenu = new Button();
             buttonZapisBodyAVrat = new Button();
             label3 = new Label();
+            timerCekani = new System.Windows.Forms.Timer(components);
             groupBoxHra.SuspendLayout();
             groupBoxMenu.SuspendLayout();
             groupBoxVyhra.SuspendLayout();
@@ -179,9 +179,9 @@
             groupBoxHra.Controls.Add(label3Hra);
             groupBoxHra.Controls.Add(label2Hra);
             groupBoxHra.Controls.Add(LabelLevelHra);
-            groupBoxHra.Location = new Point(12, 5);
+            groupBoxHra.Location = new Point(44, 12);
             groupBoxHra.Name = "groupBoxHra";
-            groupBoxHra.Size = new Size(1076, 107);
+            groupBoxHra.Size = new Size(1013, 100);
             groupBoxHra.TabIndex = 9;
             groupBoxHra.TabStop = false;
             // 
@@ -233,9 +233,9 @@
             groupBoxMenu.Controls.Add(richTextBoxScores);
             groupBoxMenu.Controls.Add(LabelMenu);
             groupBoxMenu.Controls.Add(buttonZacitHru);
-            groupBoxMenu.Location = new Point(12, 25);
+            groupBoxMenu.Location = new Point(17, 28);
             groupBoxMenu.Name = "groupBoxMenu";
-            groupBoxMenu.Size = new Size(1070, 620);
+            groupBoxMenu.Size = new Size(1066, 601);
             groupBoxMenu.TabIndex = 10;
             groupBoxMenu.TabStop = false;
             // 
@@ -264,9 +264,9 @@
             labelScores.Font = new Font("Tempus Sans ITC", 18F, FontStyle.Regular, GraphicsUnit.Point, 0);
             labelScores.Location = new Point(167, 306);
             labelScores.Name = "labelScores";
-            labelScores.Size = new Size(242, 39);
+            labelScores.Size = new Size(138, 39);
             labelScores.TabIndex = 11;
-            labelScores.Text = "Nejlepší výsledky:";
+            labelScores.Text = "Výsledky:";
             // 
             // richTextBoxScores
             // 
@@ -299,19 +299,14 @@
             buttonZacitHru.UseVisualStyleBackColor = true;
             buttonZacitHru.Click += buttonZacitHru_Click;
             // 
-            // timerCekani
-            // 
-            timerCekani.Interval = 500;
-            timerCekani.Tick += timerCekani_Tick;
-            // 
             // groupBoxVyhra
             // 
             groupBoxVyhra.Controls.Add(buttonVratNaMenu);
             groupBoxVyhra.Controls.Add(buttonZapisBodyAVrat);
             groupBoxVyhra.Controls.Add(label3);
-            groupBoxVyhra.Location = new Point(12, 31);
+            groupBoxVyhra.Location = new Point(10, 91);
             groupBoxVyhra.Name = "groupBoxVyhra";
-            groupBoxVyhra.Size = new Size(1093, 681);
+            groupBoxVyhra.Size = new Size(1081, 474);
             groupBoxVyhra.TabIndex = 11;
             groupBoxVyhra.TabStop = false;
             // 
@@ -346,6 +341,11 @@
             label3.TabIndex = 10;
             label3.Text = "Chcete si zaznamenat své body?";
             // 
+            // timerCekani
+            // 
+            timerCekani.Interval = 500;
+            timerCekani.Tick += timerCekani_Tick;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -353,9 +353,9 @@
             BackColor = Color.AliceBlue;
             BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(1100, 657);
+            Controls.Add(groupBoxHra);
             Controls.Add(groupBoxVyhra);
             Controls.Add(groupBoxMenu);
-            Controls.Add(groupBoxHra);
             DoubleBuffered = true;
             KeyPreview = true;
             Name = "Form1";

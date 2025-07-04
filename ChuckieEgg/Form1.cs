@@ -5,11 +5,9 @@ namespace ChuckieEgg
         Mapa mapa;
         int cas = 1000;
         string jmenoHrace;
-        //Graphics g;
         public Form1()
         {
             InitializeComponent();
-            //g = CreateGraphics();
             mapa = new Mapa(ClientSize.Width, ClientSize.Height);
             TimerHry.Enabled = false;
             TimerHry.Interval = 100;
@@ -43,12 +41,15 @@ namespace ChuckieEgg
                     this.groupBoxMenu.Visible = false;
                     break;
                 case StavyHry.prohra:
+                    this.groupBoxHra.Visible = false;
+                    this.groupBoxMenu.Visible = true;
                     break;
                 case StavyHry.vyhra:
                     this.groupBoxHra.Visible = false;
                     this.groupBoxVyhra.Visible = true;
                     break;
                 case StavyHry.menu:
+                    this.groupBoxHra.Visible = false;
                     this.groupBoxVyhra.Visible = false;
                     this.groupBoxMenu.Visible = true;
                     mapa.vynulujMapu(); // might not be an optimal place
@@ -76,7 +77,11 @@ namespace ChuckieEgg
                     this.labelVejce.Text = $"{mapa.pocetVejec:D4}";
                     break;
                 case StavyHry.prohra:
+                    this.TimerHry.Enabled = false;
+                    zmenaStavuHry(StavyHry.prohra);
+                    break;
                 case StavyHry.menu:
+                    zmenaStavuHry(StavyHry.menu);
                     this.TimerHry.Enabled = false;
                     break;
                 case StavyHry.vyhra:
@@ -136,14 +141,12 @@ namespace ChuckieEgg
         private void Form1_KeyUp(object sender, KeyEventArgs e)
         {
             stisknutaSipka = StisknutaSipka.zadna;
-            //MessageBox.Show("Up");
         }
 
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
             g.FillRectangle(new SolidBrush(this.BackColor), e.ClipRectangle);
-            //e.Graphics.FillRectangle(new SolidBrush(this.BackColor), e.ClipRectangle);
             mapa.nakresliSe(g);
         }
 

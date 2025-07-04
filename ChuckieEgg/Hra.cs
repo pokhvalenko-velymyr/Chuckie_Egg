@@ -17,13 +17,11 @@ namespace ChuckieEgg
 
     abstract class PohyblivyPrvek : Prvek
     {
-        //public Bitmap[] MojePohybliveObrazky = new Bitmap[4];
         public int x, sx;
         public int y, sy;
         public int posunX, posunY;
         protected double krok;
         protected Mapa mapa;
-        public bool naZebriku;  // maybe later
         public bool padam;
         protected string jmeno;
         protected int indexDynamickehoObrazku;
@@ -58,7 +56,6 @@ namespace ChuckieEgg
             this.posunX = 0;
             this.posunY = 0;
             this.krok = 1.0/4;    //krok musí být ve tvaru 1/2^n, kde n je přirozené číslo
-            this.naZebriku = false;
             this.padam = false;
             this.jmeno = "Farmar";
             this.obrazkyVPravo = new Bitmap[]
@@ -430,7 +427,6 @@ namespace ChuckieEgg
         }
         public override Bitmap MujStatickyObrazek()
         {
-            //Bitmap bmp = new Bitmap("obrazky/podlaha.png");
             return new Bitmap("../../../obrazky/podlaha16.png");
         }
     }
@@ -443,7 +439,6 @@ namespace ChuckieEgg
         }
         public override Bitmap MujStatickyObrazek()
         {
-            //Bitmap bmp = new Bitmap("obrazky/zerbik.png");
             return new Bitmap("../../../obrazky/zebrik16.png");
         }
     }
@@ -457,7 +452,6 @@ namespace ChuckieEgg
         }
         public override Bitmap MujStatickyObrazek()
         {
-            //Bitmap bmp = new Bitmap("obrazky/zerbik.png");
             return new Bitmap("../../../obrazky/vejce16.png");
         }
     }
@@ -470,7 +464,6 @@ namespace ChuckieEgg
         }
         public override Bitmap MujStatickyObrazek()
         {
-            //Bitmap bmp = new Bitmap("obrazky/seminka.png");
             return new Bitmap("../../../obrazky/seminka16.png");
         }
     }
@@ -488,7 +481,7 @@ namespace ChuckieEgg
 
         public StisknutaSipka stisknutaSipka;
         public StavyHry stavHry = StavyHry.menu;
-        public int pocetZivotu = 10;
+        public int pocetZivotu = 5;
 
         public List<PohyblivyPrvek> pohyblivePrvky = new List<PohyblivyPrvek>();
 
@@ -497,6 +490,8 @@ namespace ChuckieEgg
         Zebrik zebrik = new Zebrik();
         Vejce vejce = new Vejce();
         public int pocetVejec = 0;
+
+        public int pocetVejec0 = 0;
         public int uroven = 1;
         public int maxUroven = 3; // need to handle it somehow
         public int body = 0;
@@ -512,7 +507,7 @@ namespace ChuckieEgg
         {
             this.sr = new StreamReader("../../../mapa.txt");
             this.pocetZivotu = 10;
-            pohyblivePrvky = new List<PohyblivyPrvek>(); // není potřeba asi
+            pohyblivePrvky = new List<PohyblivyPrvek>();
             this.pocetVejec = 0;
             this.uroven = 1;
             this.body = 0;
@@ -520,12 +515,9 @@ namespace ChuckieEgg
         }
         public void odectiZivotARestartuj()
         {
-            if (this.pocetZivotu > 0)
-            {
-                --this.pocetZivotu;
-                stavHry = StavyHry.ceka;
-            }
-            else
+            --this.pocetZivotu;
+            stavHry = StavyHry.ceka;
+            if (this.pocetZivotu <= 0)
             {
                 this.stavHry = StavyHry.prohra;
             }
@@ -691,6 +683,7 @@ namespace ChuckieEgg
                 Kure kure = new Kure(this, souradnice[0], souradnice[1]);
                 pohyblivePrvky.Add(kure);
             }
+            this.pocetVejec0 = this.pocetVejec;
         }
         private void nakresliObrazek(Graphics g, Bitmap obrazek, int x, int y)
         {
@@ -758,7 +751,8 @@ namespace ChuckieEgg
             {
                 po.presunSe();
             }
-            if (this.pocetVejec == 0)
+            //if (this.pocetVejec == 0)
+            if (this.pocetVejec0 - this.pocetVejec > 0)
             {
                 prejdiNaNovyUroven();
             }
