@@ -23,10 +23,12 @@ Pro mechaniku pohyblivých prvků existují dvě abstraktní třídy, ```Prvek``
 K umístění prvků v okně a k ovládání interakcí prvků a průběhu hry slouží třída ```Mapa```.
 
 ### ```Prvek: Podlaha, Seminka, Zebrik, Vejce```;
+
 ### ```PohyblivyPrvek: Farmar, Kure```;
 Hlavní funkce Farmáře a Kuře jsou změna obrazce, který se má na mapě vykreslit, a jejich přesun.
 
 Výsledný obrázek vrátí metoda ```MujStatickyObrazek```. Tato metoda vybere obrázek na základě indexu, který odpovídá aktuálnímu pohybu.
+
 Metoda ```presunMe``` je zodpovědná za přesun objektu. Určí směr pohybu na základě stavu objektu. Také pomocí metod třídy „Mapa“ určí, zda je pohyb v daném směru povolen. Mění také index obrazu.
 
 Hlavní rozdíl mezi Kuřetem a Farmářem je ten, že Farmář se pohybuje stisknutím kláves, zatímco Kuře si vybírá pohyb náhodně, pokud je možné se pohybovat třemi nebo více směry, (Používá metody ```kamMuzuJit``` a ```kamAsiPujdu```).
@@ -36,15 +38,27 @@ Mapa obsahuje dvourozměrné pole *„pole“*, které obsahuje umístění nest
 
 Nejdůležitější metody jsou:
 ```vynulujMapu```: vrátí mapu do původního stavu
+
 ```odectiZivotARestartuj```: odečte jeden život a po pauze 500 milisekund vrátí všechny pohybující se objekty do původní polohy.
+
 ```muzuTamJit```: zjistí, zda není v místě, kam se farmář chystá,  podlaha, nebo zda nejde za hranice mapy.
+
 ```kontrolaPadani```: kontroluje, zda farmář spadl mimo mapu.
+
 ```kureMuzeTamJitHorizontalne```: kontroluje, zda se kuře může pohybovat vodorovně na zadané souřadnice.
+
 ```kureMuzeTamJitVertikalne```: kontroluje, zda se kuře může pohybovat vertikálně na zadané souřadnice.
+
 ```udelejInterakci```: zařídí interakci kuře nebo farmáře s vejcem a zrním.
+
 ```kontrolaInterakci```: zkontroluje, zda se kuře setkalo s farmářem.
+
 ```prejdiNaNovyUroven```: změní se úroveň na další a herní data.
+
 ```nactiMapu```: ze souboru uroven.txt uloží počet úrovní, výšku a šířku pole a umístění objektů na něm.
+
 ```nakresliSe```: vykreslí odpovídající obrazy objektů v požadovaných souřadnicích. Nejprve všechny nepohyblivé prvky a poté všechny pohyblivé prvky nad nimi.
+
 ```nakresliObrazek```: má dvě varianty, pro nepohyblivé a pohyblivé objekty. Kreslí jejich obraz se zadaným zvětšením a odsazením.
+
 ```pohniVsemiPrvky```: požádá každý pohybující se objekt, aby udělal krok, a na konci zkontroluje, zda byla sesbírána všechna vajíčka. Pokud ano, přejde k dalšímu.
