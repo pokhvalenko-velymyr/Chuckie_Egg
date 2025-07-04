@@ -179,7 +179,7 @@
             groupBoxHra.Controls.Add(label3Hra);
             groupBoxHra.Controls.Add(label2Hra);
             groupBoxHra.Controls.Add(LabelLevelHra);
-            groupBoxHra.Location = new Point(44, 12);
+            groupBoxHra.Location = new Point(45, 2);
             groupBoxHra.Name = "groupBoxHra";
             groupBoxHra.Size = new Size(1013, 100);
             groupBoxHra.TabIndex = 9;
@@ -352,7 +352,7 @@
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.AliceBlue;
             BackgroundImageLayout = ImageLayout.Stretch;
-            ClientSize = new Size(1100, 657);
+            ClientSize = new Size(1100, 678);
             Controls.Add(groupBoxHra);
             Controls.Add(groupBoxVyhra);
             Controls.Add(groupBoxMenu);

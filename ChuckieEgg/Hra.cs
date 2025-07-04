@@ -505,6 +505,7 @@ namespace ChuckieEgg
         public void vynulujMapu()
         {
             this.sr = new StreamReader("../../../mapa.txt");
+            this.maxUroven = int.Parse(sr.ReadLine());
             this.pocetZivotu = 10;
             pohyblivePrvky = new List<PohyblivyPrvek>();
             this.pocetVejec = 0;
