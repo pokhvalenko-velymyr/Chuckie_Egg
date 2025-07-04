@@ -18,12 +18,12 @@ namespace ChuckieEgg
             groupBoxHra.Visible = false;
             groupBoxVyhra.Visible = false;
             this.labelZivoty.Text = mapa.pocetZivotu.ToString();
-            nahrajVysledky();
+            nagrajVysledky();
 
             this.Paint += new PaintEventHandler(this.Form1_Paint);
             this.DoubleBuffered = true;
         }
-        private void nahrajVysledky()
+        private void nagrajVysledky()
         {
             StreamReader rv = new StreamReader("../../../vysledky.txt", true);
             richTextBoxScores.Text = rv.ReadToEnd();
@@ -168,13 +168,48 @@ namespace ChuckieEgg
             zmenaStavuHry(StavyHry.menu);
         }
 
+        private void zaradVysledkyDoSouboru()
+        {
+            bool zarazeno = false;
+            StreamReader srv = new StreamReader("../../../vysledky.txt");
+            StreamWriter swv = new StreamWriter("../../../vysledky0.txt", false);
+            while (!srv.EndOfStream && !zarazeno)
+            {
+                string radek = srv.ReadLine();
+                string[] castiRadku = radek.Split(' ', StringSplitOptions.TrimEntries);
+                if (int.Parse(castiRadku[castiRadku.Length - 1]) < mapa.body)
+                {
+                    swv.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {mapa.body}");
+                    zarazeno = true;
+                }
+                swv.WriteLine(radek);
+            }
+            if (!zarazeno)
+            {
+                swv.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {mapa.body}");
+            }
+            else
+            {
+                swv.WriteLine(srv.ReadToEnd());
+            }
+            srv.Close();
+            swv.Close();
+            srv = new StreamReader("../../../vysledky0.txt");
+            swv = new StreamWriter("../../../vysledky.txt", false);
+            swv.WriteLine(srv.ReadToEnd());
+            srv.Close();
+            swv.Close();
+            nagrajVysledky();
+        }
         private void button1_Click(object sender, EventArgs e)
         {
-            StreamWriter wr = new StreamWriter("../../../vysledky.txt", true);
-            wr.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {mapa.body}");
-            wr.Close();
-            nahrajVysledky();
+            zaradVysledkyDoSouboru();
             zmenaStavuHry(StavyHry.menu);
+        }
+
+        private void Form1_Resize(object sender, EventArgs e)
+        {
+            mapa.aktualizujVelikostOkna(ClientSize.Width, ClientSize.Height);
         }
     }
 }

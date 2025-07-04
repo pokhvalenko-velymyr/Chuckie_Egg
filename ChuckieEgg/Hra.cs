@@ -501,7 +501,12 @@ namespace ChuckieEgg
             this.sr = new StreamReader("../../../mapa.txt");
             this.maxUroven = int.Parse(sr.ReadLine());
         }
-
+        public void aktualizujVelikostOkna(int sirkaOkna, int vyskaOkna)
+        {
+            this.sirkaOkna = sirkaOkna;
+            this.vyskaOkna = vyskaOkna;
+            spoctiOdstupy();
+        }
         public void vynulujMapu()
         {
             this.sr = new StreamReader("../../../mapa.txt");
@@ -633,13 +638,34 @@ namespace ChuckieEgg
                 sr.Close();
             }
         }
+        private void spoctiOdstupy()
+        {
+            int minVolneMisto = 100;
+            if (vyskaOkna - sirka * vyskaPrvku * zvetseni > 0)
+            {
+                while (vyskaOkna - sirka * vyskaPrvku * zvetseni > minVolneMisto
+                    && sirkaOkna - sirka * sirkaPrvku * zvetseni > minVolneMisto)
+                {
+                    zvetseni += 0.5;
+                }
+                zvetseni -= 0.5;
+            } else
+            {
+                while (vyskaOkna - sirka * vyskaPrvku * zvetseni < minVolneMisto
+                    && sirkaOkna - sirka * sirkaPrvku * zvetseni < minVolneMisto)
+                {
+                    zvetseni -= 0.5;
+                }
+            }
+            this.volneMistoNahore = (int)((vyskaOkna - sirka * vyskaPrvku * zvetseni) / 2);
+            this.volneMistoZleva = (int)((sirkaOkna - sirka * sirkaPrvku * zvetseni) / 2);
+        }
         public void nactiMapu()
         {
             List<int[]> kurata = new List<int[]>();
             this.sirka = int.Parse(sr.ReadLine());
             this.vyska = int.Parse(sr.ReadLine());
-            this.volneMistoNahore = (int)((vyskaOkna - sirka*vyskaPrvku*zvetseni) / 2);
-            this.volneMistoZleva = (int)((sirkaOkna - sirka*sirkaPrvku*zvetseni) / 2);
+            spoctiOdstupy();
             this.pole = new char[vyska, sirka];
 
             for (int i = 0; i < vyska; i++)
