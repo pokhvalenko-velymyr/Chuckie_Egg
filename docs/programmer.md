@@ -2,7 +2,7 @@
 
 Program je rozdělen do dvou souborů: „Hra.cs“ a „Form1.cs“. Oba jsou součástí stejného namespace "Chuckie Egg".
 
-Důležitá poznámka: velikost zobrazených prvků lze měnit pomocí hodnoty Mapa.zvetseni, obrázek je vycentrován v závislosti na volné ploše.
+Důležitá poznámka: velikost zobrazených prvků lze měnit pomocí hodnoty Mapa.zvetseni (po odstranění metody spoctiOdstupy), obrázek je vycentrován v závislosti na volné ploše.
 
 ## Form1.cs
 Hlavním úkolem je reagovat na změny stavu hry a hodnot a podle toho skrývat, zobrazovat nebo měnit prvky okna.
@@ -15,7 +15,7 @@ Hlavním úkolem je reagovat na změny stavu hry a hodnot a podle toho skrývat,
 
 ```Form1_Paint```: Vyplní celý kreslicí prostor barvou na pozadí a zavolá metodu třídy „Mapa“ pro kreslení objektů.
 
-```nahrajVysledky```: Uloží jméno hráče a jeho body do souboru „výsledky.txt“.
+```zaradVysledkyDoSouboru```: Metoda zapíše název a výsledky do správného umístění v souboru *vysledky.txt*. Za tímto účelem bude svazek souboru načítán řádek po řádku, dokud nebude nalezen řádek s horším výsledkem, než je nový, a soubor bude přepsán do nového souboru vysledky0.txt. Rozhodl jsem se jej zachovat, protože pomocný soubor může být užitečný pro záznam dalších dat.
 
 ## Hra.cs
 Hlavním úkolem je logika pohybu objektů ve hře a jejich zobrazení na obrazovce.
@@ -52,6 +52,8 @@ Nejdůležitější metody jsou:
 ```kontrolaInterakci```: zkontroluje, zda se kuře setkalo s farmářem.
 
 ```prejdiNaNovyUroven```: změní se úroveň na další a herní data.
+
+```spoctiOdstupy```: Tato metoda zjistí velikost okna (při každé změně jeho velikosti pomocí metody ```aktualizujVelikostOkna```). Vypočítá, o kolik lze zvětšit prvky v krocích po 0,5 tak, aby na každé straně bylo alespoň 50 volných pixelů.
 
 ```nactiMapu```: ze souboru uroven.txt uloží počet úrovní, výšku a šířku pole a umístění objektů na něm.
 
