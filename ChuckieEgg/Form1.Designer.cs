@@ -387,7 +387,6 @@
             Text = "ChuckieEgg";
             Paint += Form1_Paint;
             KeyUp += Form1_KeyUp;
-            Resize += Form1_Resize;
             groupBoxHra.ResumeLayout(false);
             groupBoxHra.PerformLayout();
             groupBoxMenu.ResumeLayout(false);

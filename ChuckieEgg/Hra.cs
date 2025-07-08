@@ -480,6 +480,7 @@ namespace ChuckieEgg
         int volneMistoZleva;
         char[,] pole;
         StreamReader sr;
+        Form form;
 
         public StisknutaSipka stisknutaSipka;
         public StavyHry stavHry = StavyHry.menu;
@@ -496,18 +497,24 @@ namespace ChuckieEgg
         public int uroven = 1;
         public int maxUroven = 3;
         public int body = 0;
-        public Mapa(int sirkaOkna, int vyskaOkna)
+        public Mapa(Form form, int sirkaOkna, int vyskaOkna)
         {
+            this.form = form;
             this.sirkaOkna = sirkaOkna;
             this.vyskaOkna = vyskaOkna;
             this.sr = new StreamReader("../../../mapa.txt");
             this.maxUroven = int.Parse(sr.ReadLine());
         }
-        public void aktualizujVelikostOkna(int sirkaOkna, int vyskaOkna)
+        public void aktualizujVelikostOkna()
         {
-            this.sirkaOkna = sirkaOkna;
-            this.vyskaOkna = vyskaOkna;
-            spoctiOdstupy();
+            int novaSirka = this.form.ClientSize.Width;
+            int novaVyska = this.form.ClientSize.Height;
+            if (this.sirkaOkna != novaSirka && this.vyskaOkna != novaVyska)
+            {
+                this.sirkaOkna = novaSirka;
+                this.vyskaOkna = novaVyska;
+                spoctiOdstupy();
+            }
         }
         public void vynulujMapu()
         {
@@ -745,7 +752,7 @@ namespace ChuckieEgg
             //g.DrawImage(pozadi, rect, 0, 0, pozadi.Width, pozadi.Height, System.Drawing.GraphicsUnit.Pixel);
 
             // Při vykreslování pozadí se program přetíží.
-
+            aktualizujVelikostOkna();
             for (int i = 0; i < vyska; i++)
                 for (int j = 0; j < sirka; j++)
                 {

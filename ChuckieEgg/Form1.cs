@@ -8,7 +8,7 @@ namespace ChuckieEgg
         public Form1()
         {
             InitializeComponent();
-            mapa = new Mapa(ClientSize.Width, ClientSize.Height);
+            mapa = new Mapa(this, ClientSize.Width, ClientSize.Height);
             TimerHry.Enabled = false;
             TimerHry.Interval = 100;
             this.LabelBodyHra.Text = mapa.body.ToString();
@@ -213,10 +213,6 @@ namespace ChuckieEgg
 
         private void Form1_Resize(object sender, EventArgs e)
         {
-            if (mapa != null)
-            {
-                mapa.aktualizujVelikostOkna(ClientSize.Width, ClientSize.Height);
-            }
         }
     }
 }
