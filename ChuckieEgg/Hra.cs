@@ -29,7 +29,7 @@ namespace ChuckieEgg
         protected Bitmap[] obrazkyVLevo;
         public PohyblivyPrvek(Mapa mapa, int x, int y)
         {
-            this.x = x;
+            this.x = x;         // souřadnice nižší půlky prvku
             this.sx = x;
             this.y = y;
             this.sy = y;
@@ -37,7 +37,7 @@ namespace ChuckieEgg
         }
         public abstract string jakSeJmenuji();
 
-        public abstract void presunSe();
+        public abstract void presunSe(); // při přesunu, na mapě se pamatuje jenom nižší čast prvku
     }
 
     enum StisknutaSipka {zadna, doleva, nahoru, doprava, dolu, skok};
@@ -218,7 +218,7 @@ namespace ChuckieEgg
         public Bitmap[] MojePohybliveObrazky = new Bitmap[4];
         private enum Smery { kuHraci, odHrace, vpravo, vlevo };
         private Smery smer = Smery.kuHraci;
-        private char[] kamChodim = {'>', '<', '^', 'v'};
+        private char[] kamChodim = {'>', '<', '^', 'v'};    // kuře je vždy v pohybu
         private char kamJdu;
         public Kure(Mapa mapa, int x, int y) : base(mapa, x, y) {
             this.sirkaPostavy = 32;
@@ -249,18 +249,18 @@ namespace ChuckieEgg
             //Bitmap bmp = new Bitmap("obrazky/kure.png");
             if (this.indexDynamickehoObrazku < 0)
             {
-                return this.obrazkyVLevo[-1 * (this.indexDynamickehoObrazku + 1)];
+                return this.obrazkyVLevo[-1 * (this.indexDynamickehoObrazku + 1)]; // +1, protože 0 patři obrazku vpravo
             }
             return this.obrazkyVPravo[this.indexDynamickehoObrazku];
         }
-        public override string jakSeJmenuji()
+        public override string jakSeJmenuji()   // v budoucnu je lze využít k rozlišování slepic.
         {
             return this.jmeno;
         }
         private List<char> kamMuzuJit(int x, int y)
         {
             List<char> moznosti = new List<char>();
-            if (mapa.kureMuzeTamJitHorizontalne(x + 1, y))
+            if (mapa.kureMuzeTamJitHorizontalne(x + 1, y)) // pro x +1 vpravo, -1 vlevo, pro y +1 dolu, -1 vhoru
             {
                 moznosti.Add('>');
             }
@@ -272,7 +272,7 @@ namespace ChuckieEgg
             {
                 moznosti.Add('^');
             }
-            if (mapa.kureMuzeTamJitVertikalne(x, y + 1)) // definetly wrong 20 !!!
+            if (mapa.kureMuzeTamJitVertikalne(x, y + 1))
             {
                 moznosti.Add('v');
             }
@@ -418,6 +418,8 @@ namespace ChuckieEgg
         }
     }
 
+    // Tyto třídy se liší pouze obrázkem. 
+    //Nejsou public, protože by to způsobovalo problémy při rozšiřování Prvek na PohyblivýPrvek.
     class Podlaha : Prvek
     {
         public Podlaha()
@@ -492,7 +494,7 @@ namespace ChuckieEgg
         public int pocetVejec = 0;
 
         public int uroven = 1;
-        public int maxUroven = 3; // need to handle it somehow
+        public int maxUroven = 3;
         public int body = 0;
         public Mapa(int sirkaOkna, int vyskaOkna)
         {
@@ -641,18 +643,18 @@ namespace ChuckieEgg
         private void spoctiOdstupy()
         {
             int minVolneMisto = 100;
-            if (vyskaOkna - sirka * vyskaPrvku * zvetseni > 0)
+            if (vyskaOkna - vyska * vyskaPrvku * zvetseni > 0)
             {
                 while (vyskaOkna - sirka * vyskaPrvku * zvetseni > minVolneMisto
                     && sirkaOkna - sirka * sirkaPrvku * zvetseni > minVolneMisto)
                 {
-                    zvetseni += 0.5;
+                    zvetseni += 0.5;    // postupuje po krocích 0.5, ale klidně může i po 0.125
                 }
-                zvetseni -= 0.5;
+                zvetseni -= 0.5;    // po posledním přidání 0.5, obrazek necha miň, než minVolneMisto
             } else
             {
                 while (vyskaOkna - sirka * vyskaPrvku * zvetseni < minVolneMisto
-                    && sirkaOkna - sirka * sirkaPrvku * zvetseni < minVolneMisto)
+                    && sirkaOkna - sirka * sirkaPrvku * zvetseni < minVolneMisto && zvetseni > 1)
                 {
                     zvetseni -= 0.5;
                 }
@@ -679,7 +681,8 @@ namespace ChuckieEgg
                         case '.':
                             pole[i, j] = symbolPrvku;
                             break;
-                        case 'F':
+                        case 'F':   // Pohyblivé prvky se zobrází po vymalování všech statických a v poli nejsou
+                                    //protože potom by se muselo rozlišovat jestli kuře stojí na žebřiku, nebo na vejci...
                             Farmar farmar = new Farmar(this, j, i);
                             pohyblivePrvky.Add(farmar);
                             pole[i, j] = '.';
@@ -706,7 +709,8 @@ namespace ChuckieEgg
             }
             foreach (int[] souradnice in kurata)
             {
-                Kure kure = new Kure(this, souradnice[0], souradnice[1]);
+                Kure kure = new Kure(this, souradnice[0], souradnice[1]); // vztvaři se jenom teď, protože musí vědět,
+                    // jestli mají podlahu vedle sebe, při načitání mapy, podlaha se načte až po slepici, a ta nepůjde nikam
                 pohyblivePrvky.Add(kure);
             }
         }
@@ -721,8 +725,10 @@ namespace ChuckieEgg
         }
         private void nakresliObrazek(Graphics g, Bitmap obrazek, int x, int y, PohyblivyPrvek po)
         {
+            // Pohyblive prvky mají posun, aby animace byla jemnější
             int odstupZhora = (int)((y * this.vyskaPrvku + po.posunY) * zvetseni)
                 - (int)(0.5 * obrazek.Height * zvetseni) + volneMistoNahore;
+            // celý obrazek je při vymalování posunutý nahoru o 16 px "-(int)(0.5 * obrazek.Height * zvetseni)"
             int odstupZleva = (int)((x * this.sirkaPrvku + po.posunX) * zvetseni) + volneMistoZleva;
 
             Rectangle rect = new Rectangle(odstupZleva, odstupZhora,
@@ -737,6 +743,8 @@ namespace ChuckieEgg
             //Rectangle rect = new Rectangle(0, this.volneMistoNahore, (int)(sirka * sirkaPrvku * zvetseni),
             //    (int)(vyska * vyskaPrvku * zvetseni));
             //g.DrawImage(pozadi, rect, 0, 0, pozadi.Width, pozadi.Height, System.Drawing.GraphicsUnit.Pixel);
+
+            // Při vykreslování pozadí se program přetíží.
 
             for (int i = 0; i < vyska; i++)
                 for (int j = 0; j < sirka; j++)

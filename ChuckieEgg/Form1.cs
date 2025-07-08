@@ -145,9 +145,12 @@ namespace ChuckieEgg
 
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
-            Graphics g = e.Graphics;
-            g.FillRectangle(new SolidBrush(this.BackColor), e.ClipRectangle);
-            mapa.nakresliSe(g);
+            if (mapa != null && mapa.stavHry == StavyHry.bezi)
+            {
+                Graphics g = e.Graphics;
+                g.FillRectangle(new SolidBrush(this.BackColor), e.ClipRectangle);
+                mapa.nakresliSe(g);
+            }
         }
 
         private void buttonZacitHru_Click(object sender, EventArgs e)
@@ -168,8 +171,9 @@ namespace ChuckieEgg
             zmenaStavuHry(StavyHry.menu);
         }
 
-        private void zaradVysledkyDoSouboru()
+        private void ZaradVysledkyDoSouboru()
         {
+            // pøiøadi nový záznam na správné místo, soubor se ète po øádcích, takže mùže být libovolnì dlouhý
             bool zarazeno = false;
             StreamReader srv = new StreamReader("../../../vysledky.txt");
             StreamWriter swv = new StreamWriter("../../../vysledky0.txt", false);
@@ -203,13 +207,16 @@ namespace ChuckieEgg
         }
         private void button1_Click(object sender, EventArgs e)
         {
-            zaradVysledkyDoSouboru();
+            ZaradVysledkyDoSouboru();
             zmenaStavuHry(StavyHry.menu);
         }
 
         private void Form1_Resize(object sender, EventArgs e)
         {
-            mapa.aktualizujVelikostOkna(ClientSize.Width, ClientSize.Height);
+            if (mapa != null)
+            {
+                mapa.aktualizujVelikostOkna(ClientSize.Width, ClientSize.Height);
+            }
         }
     }
 }
