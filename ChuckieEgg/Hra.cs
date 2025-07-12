@@ -13,6 +13,7 @@ namespace ChuckieEgg
     {
         public abstract Bitmap MujStatickyObrazek();
         public int sirkaPostavy, vyskaPostavy;
+        protected Bitmap mujObrazek;
     }
 
     abstract class PohyblivyPrvek : Prvek
@@ -46,7 +47,7 @@ namespace ChuckieEgg
     {
         public Bitmap[] MojePohybliveObrazky = new Bitmap[4];
         private int skoci = 0;
-        private int silaSkoku = 4;
+        private int silaSkoku = 8;
         Bitmap obecnyObrazek;
         Bitmap padajiciObrazek;
 
@@ -55,7 +56,7 @@ namespace ChuckieEgg
             this.vyskaPostavy = 32;
             this.posunX = 0;
             this.posunY = 0;
-            this.krok = 1.0/4;    //krok musí být ve tvaru 1/2^n, kde n je přirozené číslo
+            this.krok = 1.0/8;    //krok musí být ve tvaru 1/2^n, kde n je přirozené číslo
             this.padam = false;
             this.jmeno = "Farmar";
             this.obrazkyVPravo = new Bitmap[]
@@ -227,7 +228,7 @@ namespace ChuckieEgg
             this.kamAsiPujdu(x, y);
             this.posunX = 0;
             this.posunY = 0;
-            this.krok = 1.0 / 8;    //krok musí být ve tvaru 1/2^n, kde n je přirozené číslo
+            this.krok = 1.0 / 16;    //krok musí být ve tvaru 1/2^n, kde n je přirozené číslo
             this.padam = false;
             this.obrazkyVPravo = new Bitmap[]
             {
@@ -426,10 +427,11 @@ namespace ChuckieEgg
         {
             this.sirkaPostavy = 32;
             this.vyskaPostavy = 16;
+            this.mujObrazek = new Bitmap("../../../obrazky/podlaha16.png");
         }
         public override Bitmap MujStatickyObrazek()
         {
-            return new Bitmap("../../../obrazky/podlaha16.png");
+            return mujObrazek;
         }
     }
     class Zebrik:Prvek
@@ -438,23 +440,24 @@ namespace ChuckieEgg
         {
             this.sirkaPostavy = 32;
             this.vyskaPostavy = 16;
+            this.mujObrazek = new Bitmap("../../../obrazky/zebrik16.png");
         }
         public override Bitmap MujStatickyObrazek()
         {
-            return new Bitmap("../../../obrazky/zebrik16.png");
+            return mujObrazek;
         }
     }
     class Vejce:Prvek
     {
-
         public Vejce()
         {
             this.sirkaPostavy = 32;
             this.vyskaPostavy = 16;
+            this.mujObrazek = new Bitmap("../../../obrazky/vejce16.png");
         }
         public override Bitmap MujStatickyObrazek()
         {
-            return new Bitmap("../../../obrazky/vejce16.png");
+            return mujObrazek;
         }
     }
     class Seminka:Prvek
@@ -463,10 +466,11 @@ namespace ChuckieEgg
         {
             this.sirkaPostavy = 32;
             this.vyskaPostavy = 16;
+            this.mujObrazek = new Bitmap("../../../obrazky/seminka16.png");
         }
         public override Bitmap MujStatickyObrazek()
         {
-            return new Bitmap("../../../obrazky/seminka16.png");
+            return mujObrazek;
         }
     }
 
@@ -481,10 +485,7 @@ namespace ChuckieEgg
         char[,] pole;
         StreamReader sr;
         Form form;
-
-        public StisknutaSipka stisknutaSipka;
-        public StavyHry stavHry = StavyHry.menu;
-        public int pocetZivotu = 5;
+        Hra hra;
 
         public List<PohyblivyPrvek> pohyblivePrvky = new List<PohyblivyPrvek>();
 
@@ -493,17 +494,16 @@ namespace ChuckieEgg
         Zebrik zebrik = new Zebrik();
         Vejce vejce = new Vejce();
         public int pocetVejec = 0;
+        public StisknutaSipka stisknutaSipka;
 
-        public int uroven = 1;
-        public int maxUroven = 3;
-        public int body = 0;
-        public Mapa(Form form, int sirkaOkna, int vyskaOkna)
+        public Mapa(Form form, Hra hra, int sirkaOkna, int vyskaOkna)
         {
+            this.hra = hra;
             this.form = form;
             this.sirkaOkna = sirkaOkna;
             this.vyskaOkna = vyskaOkna;
             this.sr = new StreamReader("../../../mapa.txt");
-            this.maxUroven = int.Parse(sr.ReadLine());
+            this.stisknutaSipka = StisknutaSipka.zadna;
         }
         public void aktualizujVelikostOkna()
         {
@@ -518,23 +518,12 @@ namespace ChuckieEgg
         }
         public void vynulujMapu()
         {
+
+            this.sr.Close();
             this.sr = new StreamReader("../../../mapa.txt");
-            this.maxUroven = int.Parse(sr.ReadLine());
-            this.pocetZivotu = 10;
             pohyblivePrvky = new List<PohyblivyPrvek>();
             this.pocetVejec = 0;
-            this.uroven = 1;
-            this.body = 0;
             nactiMapu();
-        }
-        public void odectiZivotARestartuj()
-        {
-            --this.pocetZivotu;
-            stavHry = StavyHry.ceka;
-            if (this.pocetZivotu <= 0)
-            {
-                this.stavHry = StavyHry.prohra;
-            }
         }
         public void posunPohyblivePrvkyZpet()
         {
@@ -576,7 +565,7 @@ namespace ChuckieEgg
         {
             if (y == vyska - 2 && jeVolno(y, x) && jeVolno(vyska - 1, x))
             {
-                odectiZivotARestartuj();
+                hra.odectiZivotARestartuj();
                 return true;
             }
             return false;
@@ -596,18 +585,15 @@ namespace ChuckieEgg
             char prvek = pole[y, x];
             if (po.jakSeJmenuji() == "Farmar")
             {
-                switch (prvek)
+                if (prvek == 'V')       // šlo by použit switch, ale zatím není potřeba
                 {
-                    case 'V':
-                        --this.pocetVejec;
-                        this.body += 150;
-                        pole[y, x] = '.';
-                        break;
-                    case 'S':
-                        this.body += 100;
-                        pole[y, x] = '.';
-                        break;
+                    --this.pocetVejec;
                 }
+                if (prvek == 'V' || prvek == 'S')
+                {
+                    pole[y, x] = '.';
+                }
+                hra.zmenaBodu(prvek);
             }else if(po.jakSeJmenuji() == "Slepice")
             {
                 switch (prvek)
@@ -624,48 +610,37 @@ namespace ChuckieEgg
         {
             foreach (PohyblivyPrvek po2 in pohyblivePrvky)
             {
-                if (po1.x == po2.x && po1.y == po2.y && po1.jakSeJmenuji() != po2.jakSeJmenuji())
+                if (po1.x == po2.x && po1.y == po2.y && po1.jakSeJmenuji() != po2.jakSeJmenuji()) // lepší implementaci by bylo rozlišovat farmaře a slepic
                 {
                     //kuře ho snědla
-                    odectiZivotARestartuj();
+                    hra.odectiZivotARestartuj();
                     break;
                 }
             }
         }
         private void prejdiNaNovyUroven()
         {
-            ++this.uroven;
-            if (uroven <= maxUroven)
+            if (hra.prechodDalNeboVyhra())
             {
                 this.pohyblivePrvky = new List<PohyblivyPrvek>();
-                nactiMapu();
-                this.stavHry = StavyHry.dalsiUroven;
-            }
-            else
-            {
-                stavHry = StavyHry.vyhra;
-                sr.Close();
+                this.nactiMapu();
             }
         }
         private void spoctiOdstupy()
         {
             int minVolneMisto = 100;
-            if (vyskaOkna - vyska * vyskaPrvku * zvetseni > 0)
+            while (vyskaOkna - vyska * vyskaPrvku * zvetseni > minVolneMisto
+                && sirkaOkna - sirka * sirkaPrvku * zvetseni > minVolneMisto)
             {
-                while (vyskaOkna - sirka * vyskaPrvku * zvetseni > minVolneMisto
-                    && sirkaOkna - sirka * sirkaPrvku * zvetseni > minVolneMisto)
-                {
-                    zvetseni += 0.5;    // postupuje po krocích 0.5, ale klidně může i po 0.125
-                }
-                zvetseni -= 0.5;    // po posledním přidání 0.5, obrazek necha miň, než minVolneMisto
-            } else
-            {
-                while (vyskaOkna - sirka * vyskaPrvku * zvetseni < minVolneMisto
-                    && sirkaOkna - sirka * sirkaPrvku * zvetseni < minVolneMisto && zvetseni > 1)
-                {
-                    zvetseni -= 0.5;
-                }
+                zvetseni += 0.5;    // postupuje po krocích 0.5, ale klidně může i po 0.125
             }
+            
+            while (vyskaOkna - vyska * vyskaPrvku * zvetseni < minVolneMisto
+                && sirkaOkna - sirka * sirkaPrvku * zvetseni < minVolneMisto && zvetseni > 1)
+            {
+                zvetseni -= 0.5;
+            }
+
             this.volneMistoNahore = (int)((vyskaOkna - sirka * vyskaPrvku * zvetseni) / 2);
             this.volneMistoZleva = (int)((sirkaOkna - sirka * sirkaPrvku * zvetseni) / 2);
         }
@@ -796,10 +771,61 @@ namespace ChuckieEgg
                 prejdiNaNovyUroven();
             }
         }
-
     }
     class Hra
     {
+        private int maxZivotu = 10;
+        private int maxUroven = 3;
+        public int uroven = 1;
+        public int body = 0;
+        public StavyHry stavHry = StavyHry.menu;
+        public int zbyvaZivotu;
+        public Hra()
+        {
+            StreamReader nastaveni_hry = new StreamReader("../../../nastaveni_hry.txt");
+            this.maxUroven = int.Parse(nastaveni_hry.ReadLine());
+            this.maxZivotu = int.Parse(nastaveni_hry.ReadLine());
+            nastaveni_hry.Close();
+            this.zbyvaZivotu = this.maxZivotu;
+        }
+        public bool prechodDalNeboVyhra()
+        {
+            ++this.uroven;
+            if (uroven <= maxUroven)
+            {
+                this.stavHry = StavyHry.dalsiUroven;
+                return true;
+            }
+            stavHry = StavyHry.vyhra;
+            return false;
+        }
+        public void odectiZivotARestartuj()
+        {
+            --this.zbyvaZivotu;
+            stavHry = StavyHry.ceka;
+            if (this.zbyvaZivotu <= 0)
+            {
+                this.stavHry = StavyHry.prohra;
+            }
+        }
+        public void zmenaBodu(char co)
+        {
+            switch (co)
+            {
+                case 'V':
+                    this.body += 150;
+                    break;
+                case 'S':
+                    this.body += 100;
+                    break;
+            }
+        }
 
+        public void vynulujHru()
+        {
+            this.body = 0;
+            this.zbyvaZivotu = maxZivotu;
+            this.uroven = 1;
+        }
     }
 }

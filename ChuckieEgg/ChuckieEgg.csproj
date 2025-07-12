@@ -27,6 +27,9 @@
     <None Update="mapa.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="nastaveni_hry.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="obrazky\farmar.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

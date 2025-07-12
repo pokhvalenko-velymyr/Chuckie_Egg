@@ -3,21 +3,23 @@ namespace ChuckieEgg
     public partial class Form1 : Form
     {
         Mapa mapa;
-        int cas = 1000;
+        Hra hra;
+        double cas = 1000;
         string jmenoHrace;
         public Form1()
         {
             InitializeComponent();
-            mapa = new Mapa(this, ClientSize.Width, ClientSize.Height);
+            hra = new Hra();
+            mapa = new Mapa(this, hra, ClientSize.Width, ClientSize.Height);
             TimerHry.Enabled = false;
-            TimerHry.Interval = 100;
-            this.LabelBodyHra.Text = mapa.body.ToString();
-            this.LabelLevelHra.Text = mapa.uroven.ToString();
+            TimerHry.Interval = 30;
+            this.LabelBodyHra.Text = hra.body.ToString();
+            this.LabelLevelHra.Text = hra.uroven.ToString();
             mapa.nactiMapu();
             groupBoxMenu.Visible = true;
             groupBoxHra.Visible = false;
             groupBoxVyhra.Visible = false;
-            this.labelZivoty.Text = mapa.pocetZivotu.ToString();
+            this.labelZivoty.Text = hra.zbyvaZivotu.ToString();
             nagrajVysledky();
 
             this.Paint += new PaintEventHandler(this.Form1_Paint);
@@ -31,11 +33,11 @@ namespace ChuckieEgg
         }
         private void zmenaStavuHry(StavyHry novyStav)
         {
-            mapa.stavHry = novyStav;
+            hra.stavHry = novyStav;
             switch (novyStav)
             {
                 case StavyHry.bezi:
-                    this.labelZivoty.Text = $"{mapa.pocetZivotu:D2}"; ;
+                    this.labelZivoty.Text = $"{hra.zbyvaZivotu:D2}"; ;
                     this.TimerHry.Enabled = true;
                     this.groupBoxHra.Visible = true;
                     this.groupBoxMenu.Visible = false;
@@ -53,6 +55,7 @@ namespace ChuckieEgg
                     this.groupBoxVyhra.Visible = false;
                     this.groupBoxMenu.Visible = true;
                     mapa.vynulujMapu(); // might not be an optimal place
+                    hra.vynulujHru();
                     break;
                 case StavyHry.ceka:
                     this.timerCekani.Enabled = true;
@@ -65,15 +68,15 @@ namespace ChuckieEgg
 
         private void TimerHry_Tick(object sender, EventArgs e)
         {
-            switch (mapa.stavHry)
+            switch (hra.stavHry)
             {
                 case StavyHry.bezi:
                     mapa.pohniVsemiPrvky(stisknutaSipka);
                     this.Invalidate();
-                    this.LabelBodyHra.Text = $"{mapa.body:D6}";
-                    this.LabelLevelHra.Text = $"{mapa.uroven:D2}";
-                    this.LabelTimeHra.Text = $"{this.cas:D4}";
-                    this.LabelBonusHra.Text = $"{((int)(this.cas * 2 / 10) * 10):D4}";
+                    this.LabelBodyHra.Text = $"{hra.body:D6}";
+                    this.LabelLevelHra.Text = $"{hra.uroven:D2}";
+                    this.LabelTimeHra.Text = $"{(int)this.cas:D4}";
+                    this.LabelBonusHra.Text = $"{((int)((int)this.cas * 2 / 10) * 10):D4}";
                     this.labelVejce.Text = $"{mapa.pocetVejec:D4}";
                     break;
                 case StavyHry.prohra:
@@ -94,16 +97,16 @@ namespace ChuckieEgg
                     break;
                 case StavyHry.dalsiUroven:
                     this.cas = 1000;
-                    mapa.body += int.Parse(LabelBonusHra.Text);
-                    mapa.stavHry = StavyHry.bezi;
+                    hra.body += int.Parse(LabelBonusHra.Text);
+                    hra.stavHry = StavyHry.bezi;
                     break;
                 default:
                     break;
             }
-            this.cas -= TimerHry.Interval / 100;
+            this.cas -= TimerHry.Interval / 200.0;
             if (this.cas == 0)
             {
-                mapa.odectiZivotARestartuj();
+                hra.odectiZivotARestartuj();
             }
         }
 
@@ -145,7 +148,7 @@ namespace ChuckieEgg
 
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
-            if (mapa != null && mapa.stavHry == StavyHry.bezi)
+            if (mapa != null && hra.stavHry == StavyHry.bezi || hra.stavHry == StavyHry.ceka)
             {
                 Graphics g = e.Graphics;
                 g.FillRectangle(new SolidBrush(this.BackColor), e.ClipRectangle);
@@ -181,16 +184,16 @@ namespace ChuckieEgg
             {
                 string radek = srv.ReadLine();
                 string[] castiRadku = radek.Split(' ', StringSplitOptions.TrimEntries);
-                if (int.Parse(castiRadku[castiRadku.Length - 1]) < mapa.body)
+                if (int.Parse(castiRadku[castiRadku.Length - 1]) < hra.body)
                 {
-                    swv.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {mapa.body}");
+                    swv.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {hra.body}");
                     zarazeno = true;
                 }
                 swv.WriteLine(radek);
             }
             if (!zarazeno)
             {
-                swv.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {mapa.body}");
+                swv.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {hra.body}");
             }
             else
             {
