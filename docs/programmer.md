@@ -63,7 +63,9 @@ Nejdůležitější metody jsou:
 
 ```pohniVsemiPrvky```: požádá každý pohybující se objekt, aby udělal krok, a na konci zkontroluje, zda byla sesbírána všechna vajíčka. Pokud ano, přejde k dalšímu.
 
-## ```Hra```: obsahuje proměnne *„uroven“, „stavHry“, „zbyvaZivotu“* a *„body“*. Take má proměnne maxZivotu a maxUroven, ty slouži pro resetování, jsou načtěné jednou na začatku.
+## ```Hra```: 
+
+obsahuje proměnne *„uroven“, „stavHry“, „zbyvaZivotu“* a *„body“*. Take má proměnne maxZivotu a maxUroven, ty slouži pro resetování, jsou načtěné jednou na začatku.
 
 Metody třidy:
 
