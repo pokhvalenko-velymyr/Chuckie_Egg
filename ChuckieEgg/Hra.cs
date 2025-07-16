@@ -98,75 +98,77 @@ namespace ChuckieEgg
         }
         public override void presunSe()
         {
-            switch (mapa.stisknutaSipka)
+            if (mapa.stisknuteSipky.Count == 0)
             {
-                case StisknutaSipka.zadna:
-                    this.indexDynamickehoObrazku = 0;
-                    break;
-                case StisknutaSipka.doprava:
-                    if (mapa.muzuTamJit(x + 1, y) || posunX < 0)
+                this.indexDynamickehoObrazku = 0;
+            }
+            if (mapa.stisknuteSipky.Contains(StisknutaSipka.doprava))
+            {
+                if (mapa.muzuTamJit(x + 1, y) || posunX < 0)
+                {
+                    this.indexDynamickehoObrazku = (this.indexDynamickehoObrazku + 1) % 3 + 1;
+                    int novyPosunX1 = posunX + (int)(mapa.sirkaPrvku * krok);
+                    if (novyPosunX1 > mapa.sirkaPrvku / 2)
                     {
-                        this.indexDynamickehoObrazku = (this.indexDynamickehoObrazku + 1) % 3 + 1;
-                        int novyPosunX1 = posunX + (int)(mapa.sirkaPrvku * krok);
-                        if (novyPosunX1 > mapa.sirkaPrvku / 2)
-                        {
-                            posunX = novyPosunX1 - mapa.sirkaPrvku;
-                            ++x;
-                        } else
-                            posunX = novyPosunX1;
+                        posunX = novyPosunX1 - mapa.sirkaPrvku;
+                        ++x;
                     }
-                    break;
-                case StisknutaSipka.doleva:
-                    this.indexDynamickehoObrazku = -1 * ((-1 * this.indexDynamickehoObrazku + 1) % 3) - 1;
-                    if (mapa.muzuTamJit(x - 1, y) || posunX > 0)
+                    else
+                        posunX = novyPosunX1;
+                }
+            }
+
+            if (mapa.stisknuteSipky.Contains(StisknutaSipka.doleva)) {
+                this.indexDynamickehoObrazku = -1 * ((-1 * this.indexDynamickehoObrazku + 1) % 3) - 1;
+                if (mapa.muzuTamJit(x - 1, y) || posunX > 0)
+                {
+                    int novyPosunX2 = posunX - (int)(mapa.sirkaPrvku * krok);
+                    if (-1 * novyPosunX2 > mapa.sirkaPrvku / 2)
                     {
-                        int novyPosunX2 = posunX - (int)(mapa.sirkaPrvku * krok);
-                        if (-1 * novyPosunX2 > mapa.sirkaPrvku / 2)
-                        {
-                            posunX = mapa.sirkaPrvku + novyPosunX2; //!!! + posunX, because posunX is negative
-                            --x;
-                        }
-                        else
-                            posunX = novyPosunX2;
+                        posunX = mapa.sirkaPrvku + novyPosunX2; //!!! + posunX, because posunX is negative
+                        --x;
                     }
-                    break;
-                case StisknutaSipka.nahoru:
-                    this.indexDynamickehoObrazku = 0;
-                    if ((mapa.jeZebric(y, x) || mapa.jeZebric(y - 1, x)) && mapa.muzuTamJit(x, y - 1)) // toto by neměl uplně řešit
+                    else
+                        posunX = novyPosunX2;
+                }
+            }
+            if (mapa.stisknuteSipky.Contains(StisknutaSipka.nahoru)) {
+                this.indexDynamickehoObrazku = 0;
+                if ((mapa.jeZebric(y, x) || mapa.jeZebric(y - 1, x)) && mapa.muzuTamJit(x, y - 1))
+                {
+                    int novyPosunY = posunY - (int)(mapa.sirkaPrvku * krok);// šiřka prvku, so it moves with the same speed
+                    if (-1 * novyPosunY > mapa.vyskaPrvku / 2)
                     {
-                        int novyPosunY = posunY - (int)(mapa.sirkaPrvku * krok);// šiřka prvku, so it moves with the same speed
-                        if (-1 * novyPosunY > mapa.vyskaPrvku / 2)
-                        {
-                            posunY = mapa.vyskaPrvku + novyPosunY;
-                            --y;
-                        } else
-                        {
-                            posunY = novyPosunY;
-                        }
-                    }
-                    break;
-                case StisknutaSipka.dolu:
-                    this.indexDynamickehoObrazku = 0;
-                    if ((mapa.jeZebric(y, x) || mapa.jeZebric(y + 1, x)) && mapa.muzuTamJit(x, y + 1))
+                        posunY = mapa.vyskaPrvku + novyPosunY;
+                        --y;
+                    } else
                     {
-                        int novyPosunY = posunY + (int)(mapa.sirkaPrvku * krok);   // šiřka prvku, so it moves with the same speed
-                        if (novyPosunY > mapa.vyskaPrvku / 2)
-                        {
-                            posunY = novyPosunY - mapa.vyskaPrvku;
-                            //mapa.posunMe(this, 0, 1);
-                            ++y;
-                        } else
-                        {
-                            posunY = novyPosunY;
-                        }
+                        posunY = novyPosunY;
                     }
-                    break;
-                case StisknutaSipka.skok:
-                    if (mapa.jePodlaha(y + 1, x))
+                }
+            }
+            if (mapa.stisknuteSipky.Contains(StisknutaSipka.dolu)) {
+                this.indexDynamickehoObrazku = 0;
+                if ((mapa.jeZebric(y, x) || mapa.jeZebric(y + 1, x)) && mapa.muzuTamJit(x, y + 1))
+                {
+                    int novyPosunY = posunY + (int)(mapa.sirkaPrvku * krok);   // šiřka prvku, so it moves with the same speed
+                    if (novyPosunY > mapa.vyskaPrvku / 2)
                     {
-                        this.skoci = this.silaSkoku;
+                        posunY = novyPosunY - mapa.vyskaPrvku;
+                        //mapa.posunMe(this, 0, 1);
+                        ++y;
+                    } else
+                    {
+                        posunY = novyPosunY;
                     }
-                    break;
+                }
+            }
+            if (mapa.stisknuteSipky.Contains(StisknutaSipka.skok))
+            {
+                if (mapa.jePodlaha(y + 1, x))
+                {
+                    this.skoci = this.silaSkoku;
+                }
             }
 
             if (((!(mapa.jePodlaha(y + 1, x) || mapa.jeZebric(y + 1, x)) && 
@@ -494,7 +496,7 @@ namespace ChuckieEgg
         Zebrik zebrik = new Zebrik();
         Vejce vejce = new Vejce();
         public int pocetVejec = 0;
-        public StisknutaSipka stisknutaSipka;
+        public List<StisknutaSipka> stisknuteSipky = new List<StisknutaSipka>();
 
         public Mapa(Form form, Hra hra, int sirkaOkna, int vyskaOkna)
         {
@@ -503,7 +505,6 @@ namespace ChuckieEgg
             this.sirkaOkna = sirkaOkna;
             this.vyskaOkna = vyskaOkna;
             this.sr = new StreamReader("../../../mapa.txt");
-            this.stisknutaSipka = StisknutaSipka.zadna;
         }
         public void aktualizujVelikostOkna()
         {
@@ -579,7 +580,7 @@ namespace ChuckieEgg
         {
             return (x >= 0 && x < sirka && y >= 0 && y < vyska)
                 && !jePodlaha(y, x) && jeZebric(y, x);
-        }
+        } 
         public void udelejInterakci(int y, int x, PohyblivyPrvek po)
         {
             char prvek = pole[y, x];
@@ -759,9 +760,9 @@ namespace ChuckieEgg
                 nakresliObrazek(g, po.MujStatickyObrazek(), po.x, po.y, po);
             }
         }
-        public void pohniVsemiPrvky(StisknutaSipka stisknutaSipka)
+        public void pohniVsemiPrvky(List<StisknutaSipka> stisknuteSipky)
         {
-            this.stisknutaSipka = stisknutaSipka;
+            this.stisknuteSipky = stisknuteSipky;
             foreach (PohyblivyPrvek po in pohyblivePrvky)
             {
                 po.presunSe();

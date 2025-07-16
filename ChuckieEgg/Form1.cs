@@ -71,7 +71,7 @@ namespace ChuckieEgg
             switch (hra.stavHry)
             {
                 case StavyHry.bezi:
-                    mapa.pohniVsemiPrvky(stisknutaSipka);
+                    mapa.pohniVsemiPrvky(vsechnyStisknuteSipky);
                     this.Invalidate();
                     this.LabelBodyHra.Text = $"{hra.body:D6}";
                     this.LabelLevelHra.Text = $"{hra.uroven:D2}";
@@ -110,32 +110,32 @@ namespace ChuckieEgg
             }
         }
 
-        StisknutaSipka stisknutaSipka = StisknutaSipka.zadna;
+        List<StisknutaSipka> vsechnyStisknuteSipky = new List<StisknutaSipka>();
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (keyData == Keys.Up) // Might want to rework it, so that farmer jumps and still moves
+            if (keyData == Keys.Up && !vsechnyStisknuteSipky.Contains(StisknutaSipka.nahoru))
             {
-                stisknutaSipka = StisknutaSipka.nahoru;
+                vsechnyStisknuteSipky.Add(StisknutaSipka.nahoru);
                 return true;
             }
-            if (keyData == Keys.Down)
+            if (keyData == Keys.Down && !vsechnyStisknuteSipky.Contains(StisknutaSipka.dolu))
             {
-                stisknutaSipka = StisknutaSipka.dolu;
+                vsechnyStisknuteSipky.Add(StisknutaSipka.dolu);
                 return true;
             }
-            if (keyData == Keys.Left)
+            if (keyData == Keys.Left && !vsechnyStisknuteSipky.Contains(StisknutaSipka.doleva))
             {
-                stisknutaSipka = StisknutaSipka.doleva;
+                vsechnyStisknuteSipky.Add(StisknutaSipka.doleva);
                 return true;
             }
-            if (keyData == Keys.Right)
+            if (keyData == Keys.Right && !vsechnyStisknuteSipky.Contains(StisknutaSipka.doprava))
             {
-                stisknutaSipka = StisknutaSipka.doprava;
+                vsechnyStisknuteSipky.Add(StisknutaSipka.doprava);
                 return true;
             }
-            if (keyData == Keys.Space)
+            if (keyData == Keys.Space && !vsechnyStisknuteSipky.Contains(StisknutaSipka.skok))
             {
-                stisknutaSipka = StisknutaSipka.skok;
+                vsechnyStisknuteSipky.Add(StisknutaSipka.skok);
                 return true;
             }
             return base.ProcessCmdKey(ref msg, keyData);
@@ -143,7 +143,24 @@ namespace ChuckieEgg
 
         private void Form1_KeyUp(object sender, KeyEventArgs e)
         {
-            stisknutaSipka = StisknutaSipka.zadna;
+            switch (e.KeyCode)
+            {
+                case Keys.Up:
+                    vsechnyStisknuteSipky.Remove(StisknutaSipka.nahoru);
+                    break;
+                case Keys.Left:
+                    vsechnyStisknuteSipky.Remove(StisknutaSipka.doleva);
+                    break;
+                case Keys.Right:
+                    vsechnyStisknuteSipky.Remove(StisknutaSipka.doprava);
+                    break;
+                case Keys.Down:
+                    vsechnyStisknuteSipky.Remove(StisknutaSipka.dolu);
+                    break;
+                case Keys.Space:
+                    vsechnyStisknuteSipky.Remove(StisknutaSipka.skok);
+                    break;
+            }
         }
 
         private void Form1_Paint(object sender, PaintEventArgs e)
@@ -165,6 +182,7 @@ namespace ChuckieEgg
         private void timerCekani_Tick(object sender, EventArgs e)
         {
             mapa.posunPohyblivePrvkyZpet();
+            cas = 1000;
             zmenaStavuHry(StavyHry.bezi);
             this.timerCekani.Enabled = false;
         }
