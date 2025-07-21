@@ -386,6 +386,7 @@
             Name = "Form1";
             Text = "ChuckieEgg";
             Paint += Form1_Paint;
+            KeyDown += Form1_KeyDown;
             KeyUp += Form1_KeyUp;
             groupBoxHra.ResumeLayout(false);
             groupBoxHra.PerformLayout();

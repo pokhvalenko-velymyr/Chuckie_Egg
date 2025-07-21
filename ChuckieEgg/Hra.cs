@@ -24,7 +24,6 @@ namespace ChuckieEgg
         public int posunX, posunY;
         protected double krok;
         protected Mapa mapa;
-        public bool padam;
         protected string jmeno;
         protected int indexDynamickehoObrazku;
         protected Bitmap[] obrazkyVPravo;
@@ -58,7 +57,6 @@ namespace ChuckieEgg
             this.posunX = 0;
             this.posunY = 0;
             this.krok = 1.0/8;    //krok musí být ve tvaru 1/2^n, kde n je přirozené číslo
-            this.padam = false;
             this.jmeno = "Farmar";
             this.obrazkyVPravo = new Bitmap[]
             {
@@ -97,117 +95,97 @@ namespace ChuckieEgg
         {
             return this.jmeno;
         }
+        private void jduHorizontalne(int posun)
+        {
+            if (mapa.muzuTamJit(x + posun, y) || posunX < 0)
+            {
+                this.indexDynamickehoObrazku = posun * ((posun * this.indexDynamickehoObrazku + 1) % 3) + posun;
+                int novyPosunX = posunX + posun * (int)(mapa.sirkaPrvku * krok);
+                if (posun * novyPosunX > mapa.sirkaPrvku / 2)
+                {
+                    posunX = novyPosunX - posun * mapa.sirkaPrvku; // in case of going left, posun is negative and there must be +
+                    x = x + posun;
+                }
+                else
+                    posunX = novyPosunX;
+            }
+        }
+        private void jduVertikalne(int posun)   // shifts should add up in a way, so that posun is always 1, -1 or 0
+        {
+            int novyPosunY = posunY + posun * (int)(mapa.sirkaPrvku * krok);    // šiřka prvku, so it moves with the same speed
+            if (posun * novyPosunY > mapa.vyskaPrvku / 2)
+            {
+                posunY = novyPosunY - posun * mapa.vyskaPrvku;
+                y += posun;
+            }
+            else
+            {
+                posunY = novyPosunY;
+            }
+        }
         public override void presunSe()
         {
+            int horizontalnyPosun = 0, vertikalniPosun = 0;
+
             if (mapa.stisknuteSipky.Count == 0)
             {
                 this.indexDynamickehoObrazku = 0;
-            }
-            if (mapa.stisknuteSipky.Contains(StisknutaSipka.doprava))
+            } else
             {
-                if (mapa.muzuTamJit(x + 1, y) || posunX < 0)
+                if (mapa.stisknuteSipky.Contains(StisknutaSipka.doprava))
                 {
-                    this.indexDynamickehoObrazku = (this.indexDynamickehoObrazku + 1) % 3 + 1;
-                    int novyPosunX1 = posunX + (int)(mapa.sirkaPrvku * krok);
-                    if (novyPosunX1 > mapa.sirkaPrvku / 2)
-                    {
-                        posunX = novyPosunX1 - mapa.sirkaPrvku;
-                        ++x;
-                    }
-                    else
-                        posunX = novyPosunX1;
+                    ++horizontalnyPosun;
                 }
-            }
+                if (mapa.stisknuteSipky.Contains(StisknutaSipka.doleva))
+                {
+                    --horizontalnyPosun;
+                }
 
-            if (mapa.stisknuteSipky.Contains(StisknutaSipka.doleva)) {
-                this.indexDynamickehoObrazku = -1 * ((-1 * this.indexDynamickehoObrazku + 1) % 3) - 1;
-                if (mapa.muzuTamJit(x - 1, y) || posunX > 0)
+                if (horizontalnyPosun != 0)
                 {
-                    int novyPosunX2 = posunX - (int)(mapa.sirkaPrvku * krok);
-                    if (-1 * novyPosunX2 > mapa.sirkaPrvku / 2)
-                    {
-                        posunX = mapa.sirkaPrvku + novyPosunX2; //!!! + posunX, because posunX is negative
-                        --x;
-                    }
-                    else
-                        posunX = novyPosunX2;
+                    jduHorizontalne(horizontalnyPosun);
                 }
-            }
-            if (mapa.stisknuteSipky.Contains(StisknutaSipka.nahoru)) {
-                this.indexDynamickehoObrazku = 0;
-                if ((mapa.jeZebric(y, x) || mapa.jeZebric(y - 1, x)) && mapa.muzuTamJit(x, y - 1))
-                {
-                    int novyPosunY = posunY - (int)(mapa.sirkaPrvku * krok);// šiřka prvku, so it moves with the same speed
-                    if (-1 * novyPosunY > mapa.vyskaPrvku / 2)
-                    {
-                        posunY = mapa.vyskaPrvku + novyPosunY;
-                        --y;
-                    } else
-                    {
-                        posunY = novyPosunY;
-                    }
-                }
-            }
-            if (mapa.stisknuteSipky.Contains(StisknutaSipka.dolu)) {
-                this.indexDynamickehoObrazku = 0;
-                if ((mapa.jeZebric(y, x) || mapa.jeZebric(y + 1, x)) && mapa.muzuTamJit(x, y + 1))
-                {
-                    int novyPosunY = posunY + (int)(mapa.sirkaPrvku * krok);   // šiřka prvku, so it moves with the same speed
-                    if (novyPosunY > mapa.vyskaPrvku / 2)
-                    {
-                        posunY = novyPosunY - mapa.vyskaPrvku;
-                        //mapa.posunMe(this, 0, 1);
-                        ++y;
-                    } else
-                    {
-                        posunY = novyPosunY;
-                    }
-                }
-            }
-            if (mapa.stisknuteSipky.Contains(StisknutaSipka.skok))
-            {
-                if (mapa.jePodlaha(y + 1, x))
-                {
-                    this.skoci = this.silaSkoku;
-                }
-            }
 
-            if (((!(mapa.jePodlaha(y + 1, x) || mapa.jeZebric(y + 1, x)) && 
-                (mapa.muzuTamJit(x, y + 1) || posunY < 0)) ||
-                (mapa.jeVolno(y, x) && posunY < 0)) && this.skoci <= 0)
-            {
-                mapa.kontrolaPadani(this.x, this.y);
-                this.indexDynamickehoObrazku = 25;
-                int novyPosunY = posunY + (int)(mapa.sirkaPrvku * krok);   // šiřka prvku, so it moves with the same speed
-                if (novyPosunY > mapa.vyskaPrvku / 2)
+                if (mapa.stisknuteSipky.Contains(StisknutaSipka.nahoru) &&
+                   (mapa.jeZebric(y, x) || mapa.jeZebric(y - 1, x)) && mapa.muzuTamJit(x, y - 1))
                 {
-                    posunY = novyPosunY - mapa.vyskaPrvku;
-                    ++y;
+                    --vertikalniPosun;
                 }
-                else
+                if (mapa.stisknuteSipky.Contains(StisknutaSipka.dolu) &&
+                   (mapa.jeZebric(y, x) || mapa.jeZebric(y - 1, x)) && mapa.muzuTamJit(x, y - 1))
                 {
-                    posunY = novyPosunY;
+                    ++vertikalniPosun;
+                }
+
+                if (vertikalniPosun != 0)
+                {
+                    this.indexDynamickehoObrazku = 0;
+                    jduVertikalne(vertikalniPosun);
+                }
+
+                if (mapa.stisknuteSipky.Contains(StisknutaSipka.skok))
+                {
+                    if (mapa.jePodlaha(y + 1, x))
+                    {
+                        this.skoci = this.silaSkoku;
+                    }
                 }
             }
-            else padam = false;
 
             if (this.skoci != 0)
             {
+                jduVertikalne(-1);
                 if (mapa.muzuTamJit(x, y - 1))
                 {
-                     int novyPosunY = posunY - (int)(mapa.sirkaPrvku * krok);   // šiřka prvku, so it moves with the same speed
-                    if (-1 * novyPosunY > mapa.vyskaPrvku / 2)
-                    {
-                        posunY = novyPosunY + mapa.vyskaPrvku;
-                        --y;
-                    }
-                    else
-                    {
-                        posunY = novyPosunY;
-                    }
                     --this.skoci;
                 }
                 else skoci = 0;
+            } else if ((!mapa.jeZebric(y + 1, x) && !mapa.jePodlaha(y + 1, x)) ||
+                      (mapa.jeVolno(y, x) && posunY < 0) && this.skoci <= 0)  // pokud farmář nestojí přímo na zemi a neskočil
+            {
+                mapa.kontrolaPadani(this.x, this.y);    // because this happens one step before falling out of map boundaries, no exception will raise
+                this.indexDynamickehoObrazku = 25;      // 25 jsem vybral náhodně
+                jduVertikalne(+1);
             }
 
             if (!mapa.jeVolno(y, x))
@@ -232,7 +210,6 @@ namespace ChuckieEgg
             this.posunX = 0;
             this.posunY = 0;
             this.krok = 1.0 / 16;    //krok musí být ve tvaru 1/2^n, kde n je přirozené číslo
-            this.padam = false;
             this.obrazkyVPravo = new Bitmap[]
             {
                 new Bitmap("../../../obrazky/kurePravo.png"),
@@ -294,7 +271,7 @@ namespace ChuckieEgg
             int vyber = rand.Next(0, moznosti.Count);
             this.kamJdu = moznosti[vyber];
         }
-        public void jduHorizontalne(bool vpravo)
+        private void jduHorizontalne(bool vpravo)
         {
             int posun = 1;
             if (!vpravo)
@@ -322,7 +299,7 @@ namespace ChuckieEgg
                 this.kamAsiPujdu(x, y);
             }
         }
-        public void jduVertialne(bool dolu)
+        private void jduVertialne(bool dolu)
         {
             int posun = 1;
             if (!dolu)

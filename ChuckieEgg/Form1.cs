@@ -139,7 +139,7 @@ namespace ChuckieEgg
                 return true;
             }
             return base.ProcessCmdKey(ref msg, keyData);
-        }
+        }   // keyDown could be used, but for future additioans on movement, this approach is used
 
         private void Form1_KeyUp(object sender, KeyEventArgs e)
         {
@@ -207,7 +207,7 @@ namespace ChuckieEgg
                     swv.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {hra.body}");
                     zarazeno = true;
                 }
-                swv.Write(radek);
+                swv.WriteLine(radek);
             }
             if (!zarazeno)
             {
@@ -235,6 +235,11 @@ namespace ChuckieEgg
 
         private void Form1_Resize(object sender, EventArgs e)
         {
+        }
+
+        private void Form1_KeyDown(object sender, KeyEventArgs e)
+        {
+
         }
     }
 }
