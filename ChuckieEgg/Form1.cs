@@ -207,7 +207,7 @@ namespace ChuckieEgg
                     swv.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {hra.body}");
                     zarazeno = true;
                 }
-                swv.WriteLine(radek);
+                swv.Write(radek);
             }
             if (!zarazeno)
             {
@@ -215,10 +215,11 @@ namespace ChuckieEgg
             }
             else
             {
-                swv.WriteLine(srv.ReadToEnd());
+                swv.Write(srv.ReadToEnd());
             }
             srv.Close();
             swv.Close();
+
             srv = new StreamReader("../../../vysledky0.txt");
             swv = new StreamWriter("../../../vysledky.txt", false);
             swv.WriteLine(srv.ReadToEnd());

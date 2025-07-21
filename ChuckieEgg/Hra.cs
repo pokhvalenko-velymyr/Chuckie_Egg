@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Threading.Tasks;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
@@ -286,137 +287,98 @@ namespace ChuckieEgg
             List<char> moznosti = kamMuzuJit(x, y);
             if (moznosti.Count == 0)
             {
-                this.kamJdu = '_'; // asi je něco špatně
+                this.kamJdu = '_'; // problem
                 return;
             }
             Random rand = new Random();
             int vyber = rand.Next(0, moznosti.Count);
             this.kamJdu = moznosti[vyber];
         }
+        public void jduHorizontalne(bool vpravo)
+        {
+            int posun = 1;
+            if (!vpravo)
+            {
+                posun = -1;
+            }
+            if (mapa.kureMuzeTamJitHorizontalne(x + posun, y) || posunX * posun < 0)
+            {
+                this.indexDynamickehoObrazku = posun * ((posun * this.indexDynamickehoObrazku + 1) % 3);
+                if (!vpravo)
+                {
+                    this.indexDynamickehoObrazku += posun;  // for images of left-movement, index goes from -1 to -3, that's why -1 is added
+                }                                           // in case of right movement, it goes from 0 to 2, because there is no static image
+                int novyPosunX = posunX + (int)(mapa.sirkaPrvku * krok) * posun;
+                if (novyPosunX * posun > mapa.sirkaPrvku / 2)
+                {
+                    posunX = novyPosunX - mapa.sirkaPrvku * posun;
+                    x = x + posun;
+                }
+                else
+                    posunX = novyPosunX;
+            }
+            else
+            {
+                this.kamAsiPujdu(x, y);
+            }
+        }
+        public void jduVertialne(bool dolu)
+        {
+            int posun = 1;
+            if (!dolu)
+            {
+                posun = -1;
+            }
+            if (mapa.kureMuzeTamJitVertikalne(x, y + posun * 1) || posunY * posun < 0)
+                {
+                int novyPosunY = posunY + posun * (int)(mapa.sirkaPrvku * krok);    // šiřka prvku, so it moves with the same speed
+                if (posun * novyPosunY > mapa.vyskaPrvku / 2)
+                {
+                    posunY = novyPosunY - posun * mapa.vyskaPrvku;
+                    y = y + posun;
+                }
+                else
+                {
+                    posunY = novyPosunY;
+                }
+            }
+            else
+            {
+                this.kamAsiPujdu(x, y);
+            }
+        }
         public override void presunSe()
         {
-            bool hasMoved = false;
             switch (kamJdu)
             {
                 case '_':
                     break;
                 case '>':
-                    if (mapa.kureMuzeTamJitHorizontalne(x + 1, y) || posunX < 0)
-                    {
-                        this.indexDynamickehoObrazku = (this.indexDynamickehoObrazku + 1) % 3;
-                        int novyPosunX1 = posunX + (int)(mapa.sirkaPrvku * krok);
-                        if (posunY > 0)
-                        {
-                            posunY -= (int)(mapa.sirkaPrvku * krok);
-                        } else if (posunY < 0)
-                        {
-                            posunY += (int)(mapa.sirkaPrvku * krok);
-                        }
-                        if (novyPosunX1 > mapa.sirkaPrvku / 2)
-                        {
-                            posunX = novyPosunX1 - mapa.sirkaPrvku;
-                            ++x;
-                            hasMoved = true;
-                        }
-                        else
-                            posunX = novyPosunX1;
-                    } else
-                    {
-                        this.kamAsiPujdu(x, y);
-                    }
-                        break;
+                    jduHorizontalne(true);
+                    break;
                 case '<':
-                    if (mapa.kureMuzeTamJitHorizontalne(x - 1, y) || posunX > 0)
-                    {
-                        this.indexDynamickehoObrazku = -1 * ((-1 * this.indexDynamickehoObrazku + 1) % 3 + 1);
-                        int novyPosunX2 = posunX - (int)(mapa.sirkaPrvku * krok);
-                        if (posunY > 0)
-                        {
-                            posunY -= (int)(mapa.sirkaPrvku * krok);
-                        }
-                        else if (posunY < 0)
-                        {
-                            posunY += (int)(mapa.sirkaPrvku * krok);
-                        }
-                        if (-1 * novyPosunX2 > mapa.sirkaPrvku / 2)
-                        {
-                            posunX = mapa.sirkaPrvku + novyPosunX2; //!!! + posunX, because posunX is negative
-                            --x;
-                            hasMoved = true;
-                        }
-                        else
-                            posunX = novyPosunX2;
-                    } else
-                    {
-                        this.kamAsiPujdu(x, y);
-                    }
+                    jduHorizontalne(false);
                     break;
                 case '^':
-                    if ((mapa.jeZebric(y, x) || mapa.jeZebric(y - 1, x)) && mapa.kureMuzeTamJitVertikalne(x, y - 1)) // toto by neměl uplně řešit
-                    {
-                        int novyPosunY = posunY - (int)(mapa.sirkaPrvku * krok);// šiřka prvku, so it moves with the same speed
-                        if (posunX > 0)
-                        {
-                            posunX -= (int)(mapa.sirkaPrvku * krok);
-                        }
-                        else if (posunX < 0)
-                        {
-                            posunX += (int)(mapa.sirkaPrvku * krok);
-                        }
-                        if (-1 * novyPosunY > mapa.vyskaPrvku / 2)
-                        {
-                            posunY = mapa.vyskaPrvku + novyPosunY;
-                            --y;
-                            hasMoved = true;
-                        }
-                        else
-                        {
-                            posunY = novyPosunY;
-                        }
-                    } else
-                    {
-                        this.kamAsiPujdu(x, y);
-                    }
+                    jduVertialne(false);
                     break;
                 case 'v':
-                    if ((mapa.jeZebric(y, x) || mapa.jeZebric(y + 1, x)) && mapa.kureMuzeTamJitVertikalne(x, y + 1))
-                    {
-                        int novyPosunY = posunY + (int)(mapa.sirkaPrvku * krok);   // šiřka prvku, so it moves with the same speed
-                        if (posunX > 0)
-                        {
-                            posunX -= (int)(mapa.sirkaPrvku * krok);
-                        }
-                        else if (posunX < 0)
-                        {
-                            posunX += (int)(mapa.sirkaPrvku * krok);
-                        }
-                        if (novyPosunY > mapa.vyskaPrvku / 2)
-                        {
-                            posunY = novyPosunY - mapa.vyskaPrvku;
-                            ++y;
-                            hasMoved = true;
-                        }
-                        else
-                        {
-                            posunY = novyPosunY;
-                        }
-                    } else
-                    {
-                        this.kamAsiPujdu(x, y);
-                    }
+                    jduVertialne(true);
                     break;
             }
 
             if (!mapa.jeVolno(y, x))
             {
-                if(mapa.jeZebric(y, x) && hasMoved) //posunX == 0 chybi
+                if (mapa.jeZebric(y, x) && posunX == 0 && posunY == 0) 
                 {
                     if (this.kamMuzuJit(x, y).Count >= 3)
                     {
                         this.kamAsiPujdu(x, y);
                     }
+                } else
+                {
+                    mapa.udelejInterakci(y, x, this);   //staticke prvky
                 }
-                mapa.udelejInterakci(y, x, this);   //staticke prvky
             }
         }
     }
@@ -573,13 +535,11 @@ namespace ChuckieEgg
         }
         public bool kureMuzeTamJitHorizontalne(int x, int y)
         {
-            return (x >= 0 && x < sirka && y >= 0 && y < vyska)
-                && !jePodlaha(y, x) && (jePodlaha(y + 1, x) || jeZebric(y + 1, x));
+            return muzuTamJit(x, y) && y + 1 < this.vyska && (jePodlaha(y + 1, x) || jeZebric(y + 1, x));
         }
         public bool kureMuzeTamJitVertikalne(int x, int y)
         {
-            return (x >= 0 && x < sirka && y >= 0 && y < vyska)
-                && !jePodlaha(y, x) && jeZebric(y, x);
+            return muzuTamJit(x, y) && y - 1 > 0 && (jeZebric(y, x) || jeZebric(y - 1, x));
         } 
         public void udelejInterakci(int y, int x, PohyblivyPrvek po)
         {
