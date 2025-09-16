@@ -1,4 +1,3 @@
-Player 1                       9460
-Player_1                       9110farmar_Ryan                    8780
+farmar_Ryan                    8780Player 1                       8630
 farmar_greg                    7680
 farmar_baelin                  7550

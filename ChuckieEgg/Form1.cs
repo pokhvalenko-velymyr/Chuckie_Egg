@@ -5,7 +5,6 @@ namespace ChuckieEgg
         Mapa mapa;
         Hra hra;
         double cas = 1000;
-        string jmenoHrace;
         public Form1()
         {
             InitializeComponent();
@@ -205,13 +204,17 @@ namespace ChuckieEgg
                 if (int.Parse(castiRadku[castiRadku.Length - 1]) < hra.body)
                 {
                     swv.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {hra.body}");
+                    swv.WriteLine(radek);
                     zarazeno = true;
                 }
-                swv.WriteLine(radek);
+                else
+                {
+                    swv.WriteLine(radek);
+                }
             }
             if (!zarazeno)
             {
-                swv.WriteLine($"{LabelJmenoHra.Text.PadRight(30, ' ')} {hra.body}");
+                swv.Write($"{LabelJmenoHra.Text.PadRight(30, ' ')} {hra.body}");
             }
             else
             {

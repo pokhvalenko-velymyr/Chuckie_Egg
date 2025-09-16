@@ -326,7 +326,7 @@
             groupBoxVyhra.Controls.Add(buttonVratNaMenu);
             groupBoxVyhra.Controls.Add(buttonZapisBodyAVrat);
             groupBoxVyhra.Controls.Add(label3);
-            groupBoxVyhra.Location = new Point(10, 54);
+            groupBoxVyhra.Location = new Point(7, 54);
             groupBoxVyhra.Name = "groupBoxVyhra";
             groupBoxVyhra.Size = new Size(1262, 642);
             groupBoxVyhra.TabIndex = 11;

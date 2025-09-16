@@ -481,18 +481,18 @@ namespace ChuckieEgg
         {
             return pole[y, x] == 'Z';
         }
-        public bool jeVejce(int y, int x)
-        {
-            return pole[y, x] == 'V';
-        }
-        public bool jeSeminka(int y, int x)
-        {
-            return pole[y, x] == 'S';
-        }
-        public bool jeKure(int y, int x)
-        {
-            return pole[y, x] == 'K';
-        }
+        //public bool jeVejce(int y, int x)
+        //{
+        //    return pole[y, x] == 'V';
+        ////}
+        //public bool jeSeminka(int y, int x)
+        //{
+        //    return pole[y, x] == 'S';
+        //}
+        //public bool jeKure(int y, int x)
+        //{
+        //    return pole[y, x] == 'K';
+        //}
         public bool jePodlaha(int y, int x)
         {
             return pole[y, x] == 'P';
@@ -523,7 +523,7 @@ namespace ChuckieEgg
             char prvek = pole[y, x];
             if (po.jakSeJmenuji() == "Farmar")
             {
-                if (prvek == 'V')       // šlo by použit switch, ale zatím není potřeba
+                if (prvek == 'V')       // šlo by použít switch, ale zatím to není potřeba
                 {
                     --this.pocetVejec;
                 }
@@ -537,7 +537,6 @@ namespace ChuckieEgg
                 switch (prvek)
                 {
                     case 'S':
-                        // ukradli body
                         pole[y, x] = '.';
                         break;
                 }
@@ -558,6 +557,7 @@ namespace ChuckieEgg
         }
         private void prejdiNaNovyUroven()
         {
+            //if (hra.prechodDalNeboVyhra() || hra.uroven < 3)
             if (hra.prechodDalNeboVyhra())
             {
                 this.pohyblivePrvky = new List<PohyblivyPrvek>();
@@ -602,7 +602,7 @@ namespace ChuckieEgg
                             pole[i, j] = symbolPrvku;
                             break;
                         case 'F':   // Pohyblivé prvky se zobrází po vymalování všech statických a v poli nejsou
-                                    //protože potom by se muselo rozlišovat jestli kuře stojí na žebřiku, nebo na vejci...
+                                    // protože potom by se muselo rozlišovat jestli kuře stojí na žebřiku, nebo na vejci...
                             Farmar farmar = new Farmar(this, j, i);
                             pohyblivePrvky.Add(farmar);
                             pole[i, j] = '.';
@@ -704,6 +704,7 @@ namespace ChuckieEgg
             {
                 po.presunSe();
             }
+            //if (this.pocetVejec == 0 || hra.uroven < 3)
             if (this.pocetVejec == 0)
             {
                 prejdiNaNovyUroven();
